@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // ZERO — Next-Gen Gaming & Esports Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp gaming & UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            bg: '#07090e',
+                            card: '#0d111a',
+                            surface: '#131926',
+                            cyan: '#00f0ff',
+                            crimson: '#ff0055',
+                            purple: '#9d00ff',
+                            gold: '#ffb800'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        body: ['Rajdhani', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-dark: #07090e;
+            --cyan: #00f0ff;
+            --crimson: #ff0055;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07090e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00f0ff, #ff0055);
+            border-radius: 4px;
+        }
+
+        /* Cyberpunk Grid Background */
+        .cyber-grid {
+            background-size: 50px 50px;
+            background-image:
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(13, 17, 26, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-hover {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-panel-hover:hover {
+            border-color: rgba(0, 240, 255, 0.45);
+            box-shadow: 0 12px 35px -10px rgba(0, 240, 255, 0.25);
+            transform: translateY(-6px);
+        }
+
+        /* AAA Angled Clip Paths */
+        .clip-angled {
+            clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+        }
+        .clip-btn {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        /* Neon Glows */
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+        }
+        .glow-crimson {
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.35);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 18px rgba(0, 240, 255, 0.6);
+        }
+
+        /* Animated Scanline */
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.15), transparent);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Pulse Live Dot */
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.4); }
+        }
+        .live-dot {
+            animation: livePulse 1.5s infinite;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-nexus-cyan selection:text-nexus-bg">
+
+    <!-- Subtle Ambient Particle Canvas & Scanline -->
+    <canvas id="bg-particles" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+    <div class="fixed inset-0 cyber-grid pointer-events-none z-0"></div>
+    <div class="scanline"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <!-- 1. STICKY RESPONSIVE NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="relative w-10 h-10 flex items-center justify-center bg-gradient-to-br from-nexus-cyan to-nexus-crimson clip-btn">
+                        <div class="w-8 h-8 bg-nexus-bg clip-btn flex items-center justify-center">
+                            <span class="font-display font-black text-nexus-cyan text-lg tracking-tighter group-hover:scale-110 transition-transform">N0</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-display font-black text-xl sm:text-2xl tracking-wider text-white">
+                            NEXUS <span class="text-nexus-cyan">//</span> <span class="text-nexus-crimson">ZERO</span>
+                        </span>
+                        <span class="block text-[10px] uppercase tracking-[0.28em] text-slate-400 -mt-1">Global Esports & AAA Cloud Arcade</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center space-x-8 font-semibold text-base tracking-wider uppercase">
+                    <a href="#hero" class="text-nexus-cyan border-b-2 border-nexus-cyan pb-1 transition-colors">Showcase</a>
+                    <a href="#games" class="text-slate-300 hover:text-nexus-cyan transition-colors flex items-center gap-2">
+                        Playable Games
+                        <span class="px-1.5 py-0.5 text-[10px] font-display bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded">8 READY</span>
+                    </a>
+                    <a href="#esports" class="text-slate-300 hover:text-nexus-cyan transition-colors flex items-center gap-2">
+                        Esports
+                        <span class="px-1.5 py-0.5 text-[10px] font-display bg-nexus-crimson/20 text-nexus-crimson border border-nexus-crimson/40 rounded">LIVE</span>
+                    </a>
+                    <a href="#arena" class="text-slate-300 hover:text-nexus-cyan transition-colors">Aim Arena</a>
+                    <a href="#news" class="text-slate-300 hover:text-nexus-cyan transition-colors">Intel & News</a>
+                </nav>
+
+                <!-- Right Actions: Audio Toggle, Search, Join Hub, Mobile Menu -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button id="audio-toggle-btn" aria-label="Toggle Synth Audio" title="Toggle Web Audio Synth SFX" class="p-2.5 rounded-lg bg-white/5 hover:bg-nexus-cyan/20 text-nexus-cyan border border-nexus-cyan/30 transition-all">
+                        <i id="audio-toggle-icon" class="fa-solid fa-volume-high"></i>
+                    </button>
+
+                    <button id="search-toggle-btn" aria-label="Search Games" class="p-2.5 rounded-lg bg-white/5 hover:bg-nexus-cyan/20 text-slate-300 hover:text-nexus-cyan border border-white/10 transition-all">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <button onclick="openJoinModal()" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-bold text-xs uppercase tracking-widest clip-btn hover:brightness-110 transition-all glow-cyan">
+                        <i class="fa-solid fa-bolt"></i> Join Hub
+                    </button>
+
+                    <button id="mobile-menu-btn" aria-label="Open Menu" class="lg:hidden p-2.5 rounded-lg bg-white/5 text-slate-200 hover:text-nexus-cyan border border-white/10">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Expandable Search Bar -->
+            <div id="search-bar-container" class="hidden pb-4 transition-all">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-nexus-cyan"></i>
+                    <input type="text" id="global-search-input" placeholder="Search 8 playable AAA titles, genres, or modes..." class="w-full bg-nexus-bg/90 border border-nexus-cyan/40 rounded-lg pl-11 pr-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:border-nexus-cyan font-medium">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-nav" class="hidden lg:hidden bg-nexus-card/95 border-t border-white/10 px-4 pt-3 pb-6 space-y-3">
+            <a href="#hero" class="block py-2 px-3 rounded-lg bg-white/5 text-nexus-cyan font-semibold uppercase tracking-wider">Showcase</a>
+            <a href="#games" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-semibold uppercase tracking-wider">Playable Games (8)</a>
+            <a href="#esports" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-semibold uppercase tracking-wider">Live Tournaments</a>
+            <a href="#arena" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-semibold uppercase tracking-wider">Reflex Aim Arena</a>
+            <a href="#news" class="block py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200 font-semibold uppercase tracking-wider">Patch Notes & News</a>
+            <button onclick="openJoinModal()" class="w-full mt-2 py-3 bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-bold text-sm uppercase tracking-widest clip-btn">
+                Join Nexus Hub
+            </button>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- 2. FULL-BLEED HERO BANNER WITH INTERACTIVE GAME SWITCHER -->
+        <section id="hero" class="relative min-h-[88vh] flex items-center py-12 lg:py-20 overflow-hidden border-b border-white/10">
+            <div id="hero-bg-gradient" class="absolute inset-0 transition-all duration-700 bg-[radial-gradient(circle_at_75%_35%,rgba(0,240,255,0.22),rgba(255,0,85,0.12)_45%,rgba(7,9,14,0.98)_80%)]"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+                    <!-- Left Column: Dynamic Game Details -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white/5 border border-nexus-cyan/30 backdrop-blur-md">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                            <span id="hero-tag" class="font-display text-xs uppercase tracking-[0.2em] text-nexus-cyan font-bold">Instant Cloud Play // Ready</span>
+                        </div>
+
+                        <h1 id="hero-title" class="font-display font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white uppercase leading-[1.05] text-glow-cyan transition-all">
+                            CYBER VANGUARD
+                        </h1>
+
+                        <p id="hero-subtitle" class="text-lg sm:text-xl text-slate-300 max-w-2xl leading-relaxed font-medium">
+                            High-stakes 5v5 cybernetic tactical shooter featuring destructible environments, enemy projectiles, boss waves, and neural shockwaves.
+                        </p>
+
+                        <!-- Metadata Badges -->
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-nexus-gold/15 border border-nexus-gold/40 text-nexus-gold font-bold text-sm">
+                                <i class="fa-solid fa-star"></i>
+                                <span id="hero-rating">9.8 / 10 IGN</span>
+                            </div>
+                            <span id="hero-genre" class="px-3 py-1.5 rounded bg-white/5 border border-white/10 text-slate-200 font-semibold text-sm uppercase tracking-wider">
+                                Tactical FPS // Competitive
+                            </span>
+                            <span class="px-3 py-1.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-gamepad"></i> Playable In Browser
+                            </span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-4 pt-3">
+                            <button onclick="launchFeaturedGame()" class="px-8 py-4 bg-gradient-to-r from-nexus-crimson to-rose-600 hover:from-rose-500 hover:to-nexus-crimson text-white font-display font-bold text-sm uppercase tracking-widest clip-btn glow-crimson transition-all flex items-center gap-3">
+                                <i class="fa-solid fa-gamepad"></i>
+                                <span id="hero-cta-text">Play Now</span>
+                            </button>
+
+                            <button onclick="openTrailerModal()" class="px-7 py-4 bg-white/5 hover:bg-nexus-cyan/15 text-white border border-nexus-cyan/50 font-display font-bold text-sm uppercase tracking-widest clip-btn transition-all flex items-center gap-3">
+                                <i class="fa-solid fa-play text-nexus-cyan"></i>
+                                <span>Watch 4K Teaser</span>
+                            </button>
+                        </div>
+
+                        <!-- Interactive Featured Game Switcher Cards -->
+                        <div class="pt-6">
+                            <p class="text-xs font-display uppercase tracking-[0.22em] text-slate-400 mb-3">Select Featured Blockbuster //</p>
+                            <div class="grid grid-cols-3 gap-3 sm:gap-4" id="hero-switcher-cards">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Custom SVG/CSS AAA Key Art Showcase -->
+                    <div class="lg:col-span-5">
+                        <div class="relative glass-panel clip-angled p-2 border border-nexus-cyan/30 glow-cyan cursor-pointer group" onclick="launchFeaturedGame()">
+                            <div id="hero-artwork-container" class="relative h-[380px] sm:h-[440px] w-full overflow-hidden clip-angled bg-nexus-bg flex items-center justify-center">
+                                <!-- Dynamic Custom SVG Key Art rendered here -->
+                            </div>
+
+                            <!-- Hover Launch Prompt -->
+                            <div class="absolute inset-0 bg-nexus-bg/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                                <span class="px-6 py-3 bg-nexus-cyan text-nexus-bg font-display font-black text-sm uppercase tracking-widest clip-btn shadow-2xl">
+                                    <i class="fa-solid fa-play mr-2"></i> Launch Cloud Stream
+                                </span>
+                            </div>
+
+                            <!-- HUD Overlay Telemetry on Artwork -->
+                            <div class="absolute bottom-5 left-5 right-5 glass-panel rounded-lg p-3.5 flex items-center justify-between border border-white/10">
+                                <div>
+                                    <div class="text-[11px] font-display uppercase tracking-widest text-nexus-cyan">Active Players Online</div>
+                                    <div id="hero-players-count" class="font-display font-bold text-xl text-white">482,910 <span class="text-xs text-emerald-400 font-body font-semibold">+14%</span></div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[11px] font-display uppercase tracking-widest text-slate-400">Cloud Latency</div>
+                                    <div class="font-display font-bold text-base text-emerald-400 flex items-center justify-end gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 8 ms
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. INTERACTIVE FILTERABLE GAME LIBRARY / CLOUD LAUNCHER GRID -->
+        <section id="games" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <div class="flex items-center gap-2 text-nexus-cyan font-display text-xs uppercase tracking-[0.25em] mb-2">
+                        <i class="fa-solid fa-gamepad"></i> Nexus Instant-Play Cloud Vault
+                    </div>
+                    <h2 class="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-wide">
+                        Featured <span class="text-nexus-cyan">Playable</span> Library
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-1">All 8 titles feature Web Audio synth SFX, boss/projectile waves, hitstop & screen shake, and saved high scores.</p>
+                </div>
+
+                <!-- Genre Filter Buttons -->
+                <div class="flex flex-wrap gap-2" id="genre-filters">
+                    <button data-filter="ALL" class="filter-btn active px-4 py-2 rounded-lg font-display text-xs uppercase tracking-wider font-bold bg-nexus-cyan text-nexus-bg transition-all">All Titles (8)</button>
+                    <button data-filter="FPS" class="filter-btn px-4 py-2 rounded-lg font-display text-xs uppercase tracking-wider font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">FPS</button>
+                    <button data-filter="RPG" class="filter-btn px-4 py-2 rounded-lg font-display text-xs uppercase tracking-wider font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">Action RPG</button>
+                    <button data-filter="Esports" class="filter-btn px-4 py-2 rounded-lg font-display text-xs uppercase tracking-wider font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">Esports</button>
+                    <button data-filter="Sci-Fi" class="filter-btn px-4 py-2 rounded-lg font-display text-xs uppercase tracking-wider font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">Sci-Fi</button>
+                    <button data-filter="Strategy" class="filter-btn px-4 py-2 rounded-lg font-display text-xs uppercase tracking-wider font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">Strategy</button>
+                    <button data-filter="Arcade" class="filter-btn px-4 py-2 rounded-lg font-display text-xs uppercase tracking-wider font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">Arcade</button>
+                </div>
+            </div>
+
+            <!-- Games Grid -->
+            <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- Cards dynamically rendered by JS -->
+            </div>
+        </section>
+
+        <!-- 4. LIVE ESPORTS & TOURNAMENT MATCH CENTER -->
+        <section id="esports" class="py-20 bg-nexus-card/60 border-y border-white/10 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-nexus-crimson/20 border border-nexus-crimson/40 text-nexus-crimson font-display text-xs uppercase tracking-widest mb-3">
+                            <span class="w-2 h-2 rounded-full bg-nexus-crimson live-dot"></span> Live Global Circuit
+                        </div>
+                        <h2 class="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-wide">
+                            Esports <span class="text-nexus-crimson">Command</span> Center
+                        </h2>
+                    </div>
+
+                    <div class="glass-panel px-5 py-3 rounded-xl border border-nexus-gold/30 flex items-center gap-4">
+                        <i class="fa-solid fa-trophy text-2xl text-nexus-gold"></i>
+                        <div>
+                            <div class="text-[11px] font-display uppercase tracking-widest text-slate-400">2026 Championship Prize Pool</div>
+                            <div class="font-display font-black text-xl text-nexus-gold">$4,500,000 USD</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Matches & Prediction Cards -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="esports-matches-grid">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Mini Tournament Bracket Preview -->
+                <div class="mt-10 glass-panel rounded-2xl p-6 border border-white/10">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <h3 class="font-display font-bold text-lg text-white uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-sitemap text-nexus-cyan"></i> Cyber Vanguard Masters — Semifinal Standings
+                        </h3>
+                        <span class="text-xs font-display uppercase tracking-widest text-nexus-cyan">Tokyo Dome Arena // Patch 4.2</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div class="p-4 rounded-xl bg-nexus-bg/80 border border-nexus-cyan/30">
+                            <div class="text-xs text-slate-400 uppercase font-display mb-2">Seed #1 // Qualified</div>
+                            <div class="flex items-center justify-between font-bold text-white text-base">
+                                <span><i class="fa-solid fa-shield-halved text-nexus-cyan mr-2"></i>SENTINEL ZERO</span>
+                                <span class="text-nexus-cyan font-display">14W - 2L</span>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-nexus-bg/80 border border-white/10">
+                            <div class="text-xs text-slate-400 uppercase font-display mb-2">Seed #2 // Qualified</div>
+                            <div class="flex items-center justify-between font-bold text-white text-base">
+                                <span><i class="fa-solid fa-dragon text-nexus-crimson mr-2"></i>KRAKEN ESPORTS</span>
+                                <span class="text-slate-300 font-display">12W - 4L</span>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-nexus-bg/80 border border-white/10">
+                            <div class="text-xs text-slate-400 uppercase font-display mb-2">Seed #3 // Contender</div>
+                            <div class="flex items-center justify-between font-bold text-white text-base">
+                                <span><i class="fa-solid fa-bolt text-nexus-purple mr-2"></i>VALKYRIE SYNDICATE</span>
+                                <span class="text-slate-300 font-display">11W - 5L</span>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-nexus-bg/80 border border-white/10">
+                            <div class="text-xs text-slate-400 uppercase font-display mb-2">Seed #4 // Wildcard</div>
+                            <div class="flex items-center justify-between font-bold text-white text-base">
+                                <span><i class="fa-solid fa-skull text-nexus-gold mr-2"></i>PHANTOM DIVISION</span>
+                                <span class="text-slate-300 font-display">10W - 6L</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. PLAYABLE MINI-GAME WIDGET: NEXUS AIM TRAINER / REFLEX ARENA -->
+        <section id="arena" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nexus-cyan/15 border border-nexus-cyan/40 text-nexus-cyan font-display text-xs uppercase tracking-widest mb-3">
+                    <i class="fa-solid fa-crosshairs"></i> Interactive Pro Warmup
+                </div>
+                <h2 class="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-wide">
+                    NEXUS <span class="text-nexus-cyan">REFLEX</span> ARENA
+                </h2>
+                <p class="text-slate-400 mt-2 text-base sm:text-lg">
+                    Test your esports flick-aim and reaction speed right in your browser. Click or tap the glowing plasma cores before they destabilize!
+                </p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-nexus-cyan/30 glow-cyan">
+                <!-- Game Telemetry Bar -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                    <div class="bg-nexus-bg/90 border border-white/10 rounded-xl p-3 text-center">
+                        <span class="block text-[11px] font-display uppercase tracking-widest text-slate-400">Score</span>
+                        <span id="aim-score" class="font-display font-black text-2xl text-nexus-cyan">0</span>
+                    </div>
+                    <div class="bg-nexus-bg/90 border border-white/10 rounded-xl p-3 text-center">
+                        <span class="block text-[11px] font-display uppercase tracking-widest text-slate-400">Combo</span>
+                        <span id="aim-combo" class="font-display font-black text-2xl text-nexus-crimson">1x</span>
+                    </div>
+                    <div class="bg-nexus-bg/90 border border-white/10 rounded-xl p-3 text-center">
+                        <span class="block text-[11px] font-display uppercase tracking-widest text-slate-400">Time Left</span>
+                        <span id="aim-timer" class="font-display font-black text-2xl text-white">30.0s</span>
+                    </div>
+                    <div class="bg-nexus-bg/90 border border-white/10 rounded-xl p-3 text-center">
+                        <span class="block text-[11px] font-display uppercase tracking-widest text-slate-400">Best Record</span>
+                        <span id="aim-highscore" class="font-display font-black text-2xl text-nexus-gold">0</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Canvas Container -->
+                <div id="aim-canvas-wrapper" class="relative w-full h-[360px] sm:h-[430px] rounded-xl overflow-hidden bg-[#05070b] border border-white/10 cursor-crosshair select-none">
+                    <canvas id="aim-canvas"></canvas>
+
+                    <!-- Start / Game Over Overlay -->
+                    <div id="aim-overlay" class="absolute inset-0 bg-nexus-bg/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-nexus-cyan/15 border border-nexus-cyan/50 flex items-center justify-center mb-4 text-nexus-cyan text-3xl">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </div>
+                        <h3 id="aim-overlay-title" class="font-display font-black text-2xl sm:text-3xl text-white uppercase tracking-wider mb-2">
+                            READY FOR CALIBRATION?
+                        </h3>
+                        <p id="aim-overlay-desc" class="text-slate-300 max-w-md mb-6 text-sm sm:text-base">
+                            Hit targets quickly to build your multiplier. Cyan cores grant +100 pts; rare Crimson overdrive cores grant +250 pts!
+                        </p>
+                        <button id="start-aim-btn" class="px-8 py-3.5 bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-bold text-sm uppercase tracking-widest clip-btn glow-cyan hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-play mr-2"></i> Start Aim Drill
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controls Footer outside Canvas -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3 border-t border-white/10 text-xs text-slate-400">
+                    <div class="flex items-center gap-4">
+                        <span><i class="fa-solid fa-computer-mouse text-nexus-cyan mr-1"></i> Click / Tap Targets</span>
+                        <span><i class="fa-solid fa-fire text-nexus-crimson mr-1"></i> Consecutive Hits = Combo Boost</span>
+                    </div>
+                    <button id="reset-aim-btn" class="px-4 py-2 rounded bg-white/5 hover:bg-white/10 text-slate-200 font-display uppercase tracking-wider border border-white/10 transition-colors">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Reset Arena
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. GAMING NEWS & PATCH NOTES -->
+        <section id="news" class="py-20 bg-nexus-card/40 border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-10">
+                    <div>
+                        <span class="font-display text-xs uppercase tracking-[0.25em] text-nexus-crimson block mb-1">Dispatches & Changelogs</span>
+                        <h2 class="font-display font-black text-3xl sm:text-4xl text-white uppercase">Latest <span class="text-nexus-cyan">Intel</span></h2>
+                    </div>
+                    <button onclick="showToast('All 48 patch logs synced to your Nexus feed.', 'cyan')" class="hidden sm:inline-flex items-center gap-2 text-nexus-cyan hover:underline font-display text-xs uppercase tracking-widest">
+                        View Archive <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- News Article 1 -->
+                    <article class="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col">
+                        <div class="h-44 bg-gradient-to-br from-cyan-900/60 via-nexus-surface to-nexus-bg p-6 flex flex-col justify-between border-b border-white/10 relative overflow-hidden">
+                            <span class="self-start px-3 py-1 rounded bg-nexus-cyan/20 border border-nexus-cyan/40 text-nexus-cyan font-display text-[10px] uppercase tracking-widest">Patch 4.3.0</span>
+                            <i class="fa-solid fa-microchip text-6xl text-nexus-cyan/20 absolute -right-3 -bottom-3"></i>
+                            <h3 class="font-display font-bold text-xl text-white leading-snug">Cyber Vanguard Boss Waves & Synth Audio Overhaul</h3>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                Every 5th wave now deploys a multi-HP Dread Boss with plasma projectiles, hitstop impact frames, and local high-score persistence.
+                            </p>
+                            <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-white/10">
+                                <span><i class="fa-regular fa-clock mr-1"></i> 1 Hour Ago</span>
+                                <button onclick="launchGameById(1)" class="text-nexus-cyan font-display uppercase hover:underline">Play Now</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- News Article 2 -->
+                    <article class="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col">
+                        <div class="h-44 bg-gradient-to-br from-rose-900/60 via-nexus-surface to-nexus-bg p-6 flex flex-col justify-between border-b border-white/10 relative overflow-hidden">
+                            <span class="self-start px-3 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-nexus-gold font-display text-[10px] uppercase tracking-widest">New Release</span>
+                            <i class="fa-solid fa-chess-rook text-6xl text-nexus-gold/20 absolute -right-3 -bottom-3"></i>
+                            <h3 class="font-display font-bold text-xl text-white leading-snug">Orbital Siege TD Joins the Cloud Arcade Roster</h3>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                Deploy plasma & rail turrets along orbital defense lanes, earn credits from kills, and hold off armored siege bosses.
+                            </p>
+                            <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-white/10">
+                                <span><i class="fa-regular fa-clock mr-1"></i> 4 Hours Ago</span>
+                                <button onclick="launchGameById(7)" class="text-nexus-gold font-display uppercase hover:underline">Deploy Now</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- News Article 3 -->
+                    <article class="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col">
+                        <div class="h-44 bg-gradient-to-br from-purple-900/60 via-nexus-surface to-nexus-bg p-6 flex flex-col justify-between border-b border-white/10 relative overflow-hidden">
+                            <span class="self-start px-3 py-1 rounded bg-purple-500/20 border border-purple-400/40 text-purple-300 font-display text-[10px] uppercase tracking-widest">Arcade Drop</span>
+                            <i class="fa-solid fa-cubes text-6xl text-purple-400/20 absolute -right-3 -bottom-3"></i>
+                            <h3 class="font-display font-bold text-xl text-white leading-snug">Pulse Breaker 2099: Multi-Ball & Overdrive Cores</h3>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                Shatter neon matrix bricks, catch Multi-Ball, Wide Paddle, and Laser powerups, and clear stages for score multipliers.
+                            </p>
+                            <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-white/10">
+                                <span><i class="fa-regular fa-clock mr-1"></i> 1 Day Ago</span>
+                                <button onclick="launchGameById(8)" class="text-purple-300 font-display uppercase hover:underline">Break Now</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 7. MULTI-COLUMN FOOTER WITH NEWSLETTER -->
+    <footer class="bg-[#040609] border-t border-white/10 pt-16 pb-10 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="font-display font-black text-2xl tracking-wider text-white">
+                        NEXUS <span class="text-nexus-cyan">//</span> <span class="text-nexus-crimson">ZERO</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        The premier destination for competitive esports, next-generation playable AAA cloud games, Web Audio synth feedback, and real-time telemetry.
+                    </p>
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="#hero" aria-label="Discord" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-nexus-cyan/20 border border-white/10 flex items-center justify-center text-slate-300 hover:text-nexus-cyan transition-all"><i class="fa-brands fa-discord"></i></a>
+                        <a href="#hero" aria-label="Twitch" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-nexus-purple/20 border border-white/10 flex items-center justify-center text-slate-300 hover:text-purple-400 transition-all"><i class="fa-brands fa-twitch"></i></a>
+                        <a href="#hero" aria-label="YouTube" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-nexus-crimson/20 border border-white/10 flex items-center justify-center text-slate-300 hover:text-nexus-crimson transition-all"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#hero" aria-label="X Twitter" class="w-10 h-10 rounded-lg bg-white/5 hover:bg-nexus-cyan/20 border border-white/10 flex items-center justify-center text-slate-300 hover:text-nexus-cyan transition-all"><i class="fa-brands fa-x-twitter"></i></a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="font-display font-bold text-xs uppercase tracking-widest text-white">Cloud Games</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><button onclick="launchGameById(1)" class="hover:text-nexus-cyan transition-colors">Cyber Vanguard</button></li>
+                        <li><button onclick="launchGameById(2)" class="hover:text-nexus-cyan transition-colors">Aether Fall: Eclipse</button></li>
+                        <li><button onclick="launchGameById(3)" class="hover:text-nexus-cyan transition-colors">Void Protocol</button></li>
+                        <li><button onclick="launchGameById(4)" class="hover:text-nexus-cyan transition-colors">Neon Drift: Overdrive</button></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-2 space-y-3">
+                    <h4 class="font-display font-bold text-xs uppercase tracking-widest text-white">More Titles</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><button onclick="launchGameById(5)" class="hover:text-nexus-crimson transition-colors">Apex Striker Zero</button></li>
+                        <li><button onclick="launchGameById(6)" class="hover:text-nexus-crimson transition-colors">Chrono Ronin 2099</button></li>
+                        <li><button onclick="launchGameById(7)" class="hover:text-nexus-gold transition-colors">Orbital Siege TD</button></li>
+                        <li><button onclick="launchGameById(8)" class="hover:text-nexus-cyan transition-colors">Pulse Breaker 2099</button></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-4 space-y-4">
+                    <h4 class="font-display font-bold text-xs uppercase tracking-widest text-nexus-cyan">Join The Vanguard Dispatch</h4>
+                    <p class="text-slate-400 text-sm">Get closed-beta keys, tournament alerts, and exclusive skin codes delivered weekly.</p>
+                    <form id="newsletter-form" class="flex gap-2">
+                        <input type="email" required placeholder="operator@nexuszero.gg" class="flex-1 bg-nexus-card border border-white/15 rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-nexus-cyan">
+                        <button type="submit" class="px-5 py-2.5 bg-nexus-cyan text-nexus-bg font-display font-bold text-xs uppercase tracking-wider rounded-lg hover:brightness-110 transition-all">
+                            Sync
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 NEXUS // ZERO INTERACTIVE. All 8 Cloud Games Online.</p>
+                <div class="flex items-center gap-6">
+                    <span>Privacy Protocol</span>
+                    <span>Terms of Service</span>
+                    <span class="text-emerald-400 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Servers: 60 FPS Ready</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================================================
+         FULL-SCREEN INTERACTIVE CLOUD GAME EMULATOR MODAL (#playable-game-modal)
+         ========================================================================== -->
+    <div id="playable-game-modal" class="fixed inset-0 z-50 hidden flex-col bg-[#04060a]/95 backdrop-blur-xl">
+        <!-- Emulator Top Header Bar -->
+        <div class="glass-panel border-b border-white/15 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3">
+                <div id="emu-game-icon-box" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg border border-nexus-cyan/40 bg-nexus-cyan/15 text-nexus-cyan">
+                    <i id="emu-game-icon" class="fa-solid fa-gamepad"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 id="emu-game-title" class="font-display font-black text-base sm:text-xl text-white uppercase tracking-wider">CYBER VANGUARD</h2>
+                        <span id="emu-game-genre" class="hidden sm:inline-block px-2 py-0.5 rounded bg-white/10 text-nexus-cyan font-display text-[10px] uppercase tracking-widest">TACTICAL FPS</span>
+                    </div>
+                    <p id="emu-controls-hint" class="text-xs text-slate-300 font-medium">Click/Tap enemies to shoot • SPACE or Button for Neural Shockwave</p>
+                </div>
+            </div>
+
+            <!-- Live Game Telemetry HUD Counters -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div class="bg-nexus-bg/90 border border-white/10 rounded-lg px-3 py-1.5 text-center min-w-[72px]">
+                    <span id="emu-stat1-label" class="block text-[9px] font-display uppercase tracking-widest text-slate-400">SCORE</span>
+                    <span id="emu-stat1-val" class="font-display font-black text-sm sm:text-base text-nexus-cyan">0</span>
+                </div>
+                <div class="bg-nexus-bg/90 border border-white/10 rounded-lg px-3 py-1.5 text-center min-w-[72px]">
+                    <span id="emu-stat2-label" class="block text-[9px] font-display uppercase tracking-widest text-slate-400">INTEGRITY</span>
+                    <span id="emu-stat2-val" class="font-display font-black text-sm sm:text-base text-emerald-400">100%</span>
+                </div>
+                <div class="bg-nexus-bg/90 border border-white/10 rounded-lg px-3 py-1.5 text-center min-w-[78px]">
+                    <span id="emu-stat3-label" class="block text-[9px] font-display uppercase tracking-widest text-slate-400">WAVE</span>
+                    <span id="emu-stat3-val" class="font-display font-black text-sm sm:text-base text-nexus-gold">1</span>
+                </div>
+                <div class="bg-nexus-bg/90 border border-nexus-gold/30 rounded-lg px-3 py-1.5 text-center min-w-[72px]">
+                    <span class="block text-[9px] font-display uppercase tracking-widest text-nexus-gold">BEST</span>
+                    <span id="emu-best-val" class="font-display font-black text-sm sm:text-base text-nexus-gold">0</span>
+                </div>
+                <button onclick="toggleAudioMute()" aria-label="Toggle Sound" class="px-3 py-2.5 rounded-lg bg-white/5 hover:bg-nexus-cyan/20 text-nexus-cyan border border-white/10 text-xs">
+                    <i id="emu-audio-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <button onclick="closePlayableGame()" class="px-4 py-2.5 bg-nexus-crimson hover:bg-rose-600 text-white font-display font-bold text-xs uppercase tracking-widest clip-btn glow-crimson transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>Exit Game</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Game Viewport Container -->
+        <div id="emu-canvas-container" class="relative flex-1 w-full overflow-hidden bg-[#05070c] select-none">
+            <canvas id="emu-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+            <!-- Game Over / Victory Overlay inside Emulator -->
+            <div id="emu-gameover-overlay" class="hidden absolute inset-0 bg-nexus-bg/88 backdrop-blur-md flex-col items-center justify-center p-6 text-center z-20">
+                <div class="w-16 h-16 rounded-2xl bg-nexus-crimson/20 border border-nexus-crimson flex items-center justify-center text-nexus-crimson text-3xl mb-4">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h3 id="emu-over-title" class="font-display font-black text-2xl sm:text-4xl text-white uppercase tracking-wider mb-2">SIMULATION COMPLETE</h3>
+                <p id="emu-over-stats" class="text-slate-300 text-base sm:text-lg max-w-md mb-6">Final Score: 0</p>
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <button onclick="restartCurrentGame()" class="px-7 py-3.5 bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-bold text-xs sm:text-sm uppercase tracking-widest clip-btn glow-cyan hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Play Again
+                    </button>
+                    <button onclick="closePlayableGame()" class="px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-display font-bold text-xs sm:text-sm uppercase tracking-widest clip-btn transition-all">
+                        Return to Hub
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Touch & Action Controls Footer Bar -->
+        <div id="emu-touch-controls" class="glass-panel border-t border-white/15 px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2">
+                <button id="emu-btn-left" class="px-5 py-2.5 rounded-xl bg-white/10 active:bg-nexus-cyan active:text-nexus-bg text-white font-display font-bold text-xs uppercase border border-white/15">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Left / A
+                </button>
+                <button id="emu-btn-right" class="px-5 py-2.5 rounded-xl bg-white/10 active:bg-nexus-cyan active:text-nexus-bg text-white font-display font-bold text-xs uppercase border border-white/15">
+                    Right / D <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+
+            <button id="emu-btn-action" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-black text-xs sm:text-sm uppercase tracking-wider glow-cyan active:scale-95 transition-transform">
+                <i class="fa-solid fa-bolt mr-1.5"></i> <span id="emu-action-label">Special Ability (SPACE)</span>
+            </button>
+
+            <button onclick="restartCurrentGame()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 font-display text-xs uppercase border border-white/10">
+                <i class="fa-solid fa-rotate-right"></i> <span class="hidden sm:inline ml-1">Restart</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- OTHER MODALS -->
+    <!-- Modal 1: Trailer Interactive Canvas Preview -->
+    <div id="trailer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl max-w-4xl w-full border border-nexus-cyan/40 overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <span class="w-2.5 h-2.5 rounded-full bg-nexus-crimson live-dot"></span>
+                    <h3 id="trailer-modal-title" class="font-display font-bold text-lg text-white uppercase tracking-wider">CYBER VANGUARD — Official Engine Teaser</h3>
+                </div>
+                <button onclick="closeTrailerModal()" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="relative h-[320px] sm:h-[420px] bg-nexus-bg">
+                <canvas id="trailer-canvas"></canvas>
+                <div class="absolute bottom-4 left-6 right-6 flex items-center justify-between text-xs font-display uppercase tracking-widest text-nexus-cyan bg-black/60 px-4 py-2.5 rounded-lg border border-white/10">
+                    <span><i class="fa-solid fa-film mr-2"></i> Real-Time WebGL / Canvas Engine Render</span>
+                    <button onclick="closeTrailerModal(); launchFeaturedGame();" class="px-3 py-1 bg-nexus-cyan text-nexus-bg rounded font-bold">Play Game Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Game Quick-View Detail Modal -->
+    <div id="game-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl max-w-2xl w-full border border-nexus-cyan/40 overflow-hidden p-6 sm:p-8 relative">
+            <button onclick="closeGameModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div id="game-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Join Nexus Hub Account Modal -->
+    <div id="join-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl max-w-md w-full border border-nexus-cyan/40 p-6 sm:p-8 relative">
+            <button onclick="closeJoinModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-nexus-cyan/20 border border-nexus-cyan flex items-center justify-center text-nexus-cyan font-display font-black text-xl mb-3">N0</div>
+                <h3 class="font-display font-black text-2xl text-white uppercase">Initialize Nexus ID</h3>
+                <p class="text-slate-400 text-sm mt-1">Sync your cross-platform stats, high scores, and tournament predictions.</p>
+            </div>
+            <form id="join-hub-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-display uppercase tracking-wider text-slate-300 mb-1.5">Callsign / Gamertag</label>
+                    <input type="text" required placeholder="e.g. ZeroKage_99" class="w-full bg-nexus-bg border border-white/15 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-nexus-cyan">
+                </div>
+                <div>
+                    <label class="block text-xs font-display uppercase tracking-wider text-slate-300 mb-1.5">Neural Mail</label>
+                    <input type="email" required placeholder="player@nexuszero.gg" class="w-full bg-nexus-bg border border-white/15 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-nexus-cyan">
+                </div>
+                <div>
+                    <label class="block text-xs font-display uppercase tracking-wider text-slate-300 mb-1.5">Primary Division</label>
+                    <select class="w-full bg-nexus-bg border border-white/15 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-nexus-cyan">
+                        <option>Tactical FPS</option>
+                        <option>Action RPG</option>
+                        <option>Competitive Esports</option>
+                        <option>Sci-Fi Simulation</option>
+                        <option>Tower Defense & Arcade</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-bold text-sm uppercase tracking-widest clip-btn glow-cyan mt-2">
+                    Activate Operator Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           0. WEB AUDIO SYNTH SOUND ENGINE (ZERO EXTERNAL ASSETS, TOGGLEABLE MUTE)
+           ========================================================================== */
+        const NexusAudio = {
+            ctx: null,
+            muted: localStorage.getItem('nexus_muted') === 'true',
+            ensureCtx() {
+                if (this.muted) return null;
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+                return this.ctx;
+            },
+            playTone(freq, endFreq, duration, type = 'triangle', gainPeak = 0.08) {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq !== null) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+                }
+                gain.gain.setValueAtTime(gainPeak, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            },
+            shot() { this.playTone(760, 140, 0.09, 'sawtooth', 0.06); },
+            hit() { this.playTone(420, 920, 0.08, 'sine', 0.07); },
+            explosion() { this.playTone(170, 38, 0.28, 'sawtooth', 0.11); },
+            powerup() { this.playTone(520, 1240, 0.22, 'triangle', 0.08); },
+            parry() { this.playTone(1180, 1760, 0.16, 'sine', 0.09); },
+            damage() { this.playTone(130, 52, 0.2, 'square', 0.08); },
+            bounce() { this.playTone(340, 520, 0.06, 'triangle', 0.05); }
+        };
+
+        function updateAudioIcons() {
+            const cls = NexusAudio.muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+            const navIcon = document.getElementById('audio-toggle-icon');
+            const emuIcon = document.getElementById('emu-audio-icon');
+            if (navIcon) navIcon.className = cls;
+            if (emuIcon) emuIcon.className = cls;
+        }
+
+        function toggleAudioMute() {
+            NexusAudio.muted = !NexusAudio.muted;
+            localStorage.setItem('nexus_muted', String(NexusAudio.muted));
+            updateAudioIcons();
+            if (!NexusAudio.muted) NexusAudio.powerup();
+            showToast(NexusAudio.muted ? 'Synth Audio Muted' : 'Synth Audio Online', 'cyan');
+        }
+
+        document.getElementById('audio-toggle-btn').addEventListener('click', toggleAudioMute);
+
+        /* ==========================================================================
+           1. DATA STORE: FEATURED HERO GAMES, 8-GAME LIBRARY & ESPORTS MATCHES
+           ========================================================================== */
+        const featuredGames = [
+            {
+                id: 'cyber-vanguard',
+                libraryId: 1,
+                title: 'CYBER VANGUARD',
+                tag: 'Playable 5v5 Tactical Shooter // Boss Waves',
+                subtitle: 'High-stakes 5v5 cybernetic tactical shooter featuring destructible cover, incoming plasma projectiles, multi-HP Dread Bosses, and Neural Shockwaves.',
+                rating: '9.8 / 10 IGN',
+                genre: 'Tactical FPS // Competitive',
+                players: '482,910',
+                cta: 'Play Cyber Vanguard',
+                accent: '#00f0ff',
+                gradient: 'radial-gradient(circle at 75% 35%, rgba(0,240,255,0.25), rgba(255,0,85,0.12) 45%, rgba(7,9,14,0.98) 80%)',
+                svgArt: `
+                    <svg viewBox="0 0 500 500" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.9"/>
+                                <stop offset="100%" stop-color="#ff0055" stop-opacity="0.9"/>
+                            </linearGradient>
+                            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#07090e" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="500" height="500" fill="#07090e"/>
+                        <circle cx="250" cy="230" r="190" fill="url(#coreGlow)"/>
+                        <polygon points="250,65 395,150 395,315 250,400 105,315 105,150" fill="none" stroke="url(#cyberGrad)" stroke-width="3" opacity="0.8"/>
+                        <polygon points="250,95 368,165 368,300 250,370 132,300 132,165" fill="rgba(0,240,255,0.06)" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="10 6"/>
+                        <path d="M175,210 L250,155 L325,210 L305,305 L250,335 L195,305 Z" fill="#0d111a" stroke="#00f0ff" stroke-width="2.5"/>
+                        <polygon points="188,215 250,235 312,215 300,248 250,260 200,248" fill="#00f0ff" opacity="0.9"/>
+                        <polygon points="215,280 285,280 272,298 228,298" fill="#ff0055"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'aether-fall',
+                libraryId: 2,
+                title: 'AETHER FALL: ECLIPSE',
+                tag: 'Playable Action RPG // Eclipse Boss',
+                subtitle: 'Vast aerial action RPG across floating arcane ruins with twin-bolt volleys, Eclipse boss encounters, and Aether Crystal overdrive.',
+                rating: '9.6 / 10 Metacritic',
+                genre: 'Action RPG // Open World',
+                players: '319,405',
+                cta: 'Play Aether Fall',
+                accent: '#ff0055',
+                gradient: 'radial-gradient(circle at 75% 35%, rgba(255,0,85,0.28), rgba(157,0,255,0.16) 45%, rgba(7,9,14,0.98) 80%)',
+                svgArt: `
+                    <svg viewBox="0 0 500 500" class="w-full h-full">
+                        <rect width="500" height="500" fill="#07090e"/>
+                        <circle cx="250" cy="240" r="165" fill="none" stroke="#ff0055" stroke-width="2" opacity="0.5"/>
+                        <circle cx="250" cy="240" r="130" fill="none" stroke="#9d00ff" stroke-width="2" stroke-dasharray="18 8"/>
+                        <polygon points="250,55 272,270 250,310 228,270" fill="#ff0055"/>
+                        <polygon points="180,275 320,275 295,295 205,295" fill="#00f0ff"/>
+                        <circle cx="250" cy="392" r="14" fill="#9d00ff"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'void-protocol',
+                libraryId: 3,
+                title: 'VOID PROTOCOL',
+                tag: 'Playable Fleet Warfare // Dreadnoughts',
+                subtitle: 'Zero-gravity fleet warfare with enemy plasma salvos, orbital interceptor drones, and flagship boss cruisers.',
+                rating: '9.5 / 10 PC Gamer',
+                genre: 'Sci-Fi // Space Strategy',
+                players: '214,880',
+                cta: 'Play Void Protocol',
+                accent: '#9d00ff',
+                gradient: 'radial-gradient(circle at 75% 35%, rgba(157,0,255,0.28), rgba(0,240,255,0.14) 45%, rgba(7,9,14,0.98) 80%)',
+                svgArt: `
+                    <svg viewBox="0 0 500 500" class="w-full h-full">
+                        <rect width="500" height="500" fill="#07090e"/>
+                        <ellipse cx="250" cy="245" rx="200" ry="75" transform="rotate(-18 250 245)" fill="none" stroke="#00f0ff" stroke-width="2" opacity="0.7"/>
+                        <ellipse cx="250" cy="245" rx="160" ry="55" transform="rotate(22 250 245)" fill="none" stroke="#9d00ff" stroke-width="2" opacity="0.8"/>
+                        <circle cx="250" cy="245" r="68" fill="#05070b" stroke="#00f0ff" stroke-width="4"/>
+                        <polygon points="250,115 290,220 250,198 210,220" fill="#00f0ff"/>
+                    </svg>
+                `
+            }
+        ];
+
+        const gameLibrary = [
+            {
+                id: 1,
+                key: 'cyber-vanguard',
+                title: 'Cyber Vanguard',
+                category: 'FPS',
+                tags: ['FPS', 'Esports'],
+                price: 'INSTANT PLAY',
+                rating: '9.8',
+                players: '482K Online',
+                color: '#00f0ff',
+                icon: 'fa-crosshairs',
+                desc: '5v5 tactical breach shooter with destructible cover, enemy projectiles, Boss Waves, and Neural Shockwaves.'
+            },
+            {
+                id: 2,
+                key: 'aether-fall',
+                title: 'Aether Fall: Eclipse',
+                category: 'RPG',
+                tags: ['RPG', 'Sci-Fi'],
+                price: 'INSTANT PLAY',
+                rating: '9.6',
+                players: '319K Online',
+                color: '#ff0055',
+                icon: 'fa-wand-sparkles',
+                desc: 'Aerial action RPG with floating ruins, enemy fireballs, Eclipse Boss encounters, and Arcane Nova.'
+            },
+            {
+                id: 3,
+                key: 'void-protocol',
+                title: 'Void Protocol',
+                category: 'Sci-Fi',
+                tags: ['Sci-Fi', 'Esports'],
+                price: 'INSTANT PLAY',
+                rating: '9.5',
+                players: '214K Online',
+                color: '#9d00ff',
+                icon: 'fa-shuttle-space',
+                desc: 'Zero-G fleet shooter featuring enemy plasma bolts, Flagship Bosses, and orbiting interceptor drones.'
+            },
+            {
+                id: 4,
+                key: 'neon-drift',
+                title: 'Neon Drift: Overdrive',
+                category: 'Esports',
+                tags: ['Esports', 'Sci-Fi'],
+                price: 'INSTANT PLAY',
+                rating: '9.3',
+                players: '195K Online',
+                color: '#00f0ff',
+                icon: 'fa-gauge-high',
+                desc: '1,200+ KM/H anti-gravity hyper-racing with rival pulse mines, boost strips, and Hyper Nitro.'
+            },
+            {
+                id: 5,
+                key: 'apex-striker',
+                title: 'Apex Striker Zero',
+                category: 'FPS',
+                tags: ['FPS', 'Esports'],
+                price: 'INSTANT PLAY',
+                rating: '9.4',
+                players: '410K Online',
+                color: '#ffb800',
+                icon: 'fa-jet-fighter-up',
+                desc: 'Grapple-dash arena blitz with enemy tracer shots, Railgun chains, and Overcharge strikes.'
+            },
+            {
+                id: 6,
+                key: 'chrono-ronin',
+                title: 'Chrono Ronin 2099',
+                category: 'RPG',
+                tags: ['RPG', 'Sci-Fi'],
+                price: 'INSTANT PLAY',
+                rating: '9.7',
+                players: '168K Online',
+                color: '#ff0055',
+                icon: 'fa-khanda',
+                desc: 'Katana parry combat with ranged shuriken deflects, Oni Boss duels, and time-dilation slashes.'
+            },
+            {
+                id: 7,
+                key: 'orbital-siege',
+                title: 'Orbital Siege TD',
+                category: 'Strategy',
+                tags: ['Strategy', 'Sci-Fi'],
+                price: 'NEW // PLAYABLE',
+                rating: '9.5',
+                players: '142K Online',
+                color: '#ffb800',
+                icon: 'fa-chess-rook',
+                desc: 'Deploy & upgrade auto-firing plasma turrets along orbital lanes to stop armored siege bosses.'
+            },
+            {
+                id: 8,
+                key: 'pulse-breaker',
+                title: 'Pulse Breaker 2099',
+                category: 'Arcade',
+                tags: ['Arcade', 'Esports'],
+                price: 'NEW // PLAYABLE',
+                rating: '9.4',
+                players: '176K Online',
+                color: '#00f0ff',
+                icon: 'fa-cubes',
+                desc: 'Cyber brick-breaker with Multi-Ball splitters, Wide Paddle, Laser Salvos, and stage-clear overdrive.'
+            }
+        ];
+
+        const esportsMatches = [
+            {
+                id: 'm1',
+                tournament: 'CYBER VANGUARD MASTERS // SEMIFINAL',
+                status: 'LIVE // MAP 3',
+                isLive: true,
+                teamA: { name: 'SENTINEL ZERO', tag: 'SNZ', score: 11, color: '#00f0ff', votes: 64 },
+                teamB: { name: 'KRAKEN ESPORTS', tag: 'KRK', score: 9, color: '#ff0055', votes: 36 }
+            },
+            {
+                id: 'm2',
+                tournament: 'APEX STRIKER WORLD SERIES',
+                status: 'LIVE // OVERTIME',
+                isLive: true,
+                teamA: { name: 'VALKYRIE', tag: 'VLK', score: 2, color: '#9d00ff', votes: 49 },
+                teamB: { name: 'PHANTOM DIV', tag: 'PHM', score: 2, color: '#ffb800', votes: 51 }
+            },
+            {
+                id: 'm3',
+                tournament: 'VOID PROTOCOL GALACTIC CUP',
+                status: 'STARTS IN 01:45:00',
+                isLive: false,
+                teamA: { name: 'NOVA SYNDICATE', tag: 'NVA', score: '-', color: '#00f0ff', votes: 55 },
+                teamB: { name: 'IRON LEGION', tag: 'IRN', score: '-', color: '#ff0055', votes: 45 }
+            }
+        ];
+
+        function getHighScore(key) {
+            return parseInt(localStorage.getItem(`nexus_best_${key}`) || '0', 10);
+        }
+
+        function saveHighScore(key, score) {
+            const prev = getHighScore(key);
+            if (score > prev) {
+                localStorage.setItem(`nexus_best_${key}`, String(score));
+                return true;
+            }
+            return false;
+        }
+
+        /* ==========================================================================
+           2. HERO SHOWCASE SWITCHER LOGIC
+           ========================================================================== */
+        let activeHeroIndex = 0;
+
+        function renderHeroSwitcher() {
+            const container = document.getElementById('hero-switcher-cards');
+            container.innerHTML = featuredGames.map((game, idx) => {
+                const isActive = idx === activeHeroIndex;
+                return `
+                    <button onclick="selectHeroGame(${idx})" class="text-left p-3 sm:p-4 rounded-xl transition-all border ${
+                        isActive
+                        ? 'bg-white/10 border-nexus-cyan shadow-[0_0_20px_rgba(0,240,255,0.25)]'
+                        : 'bg-nexus-card/70 border-white/10 hover:border-white/30 opacity-75 hover:opacity-100'
+                    }">
+                        <div class="text-[10px] font-display uppercase tracking-widest ${isActive ? 'text-nexus-cyan' : 'text-slate-400'}">0${idx + 1} // Playable</div>
+                        <div class="font-display font-bold text-xs sm:text-sm text-white truncate mt-0.5">${game.title}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectHeroGame(index) {
+            activeHeroIndex = index;
+            const game = featuredGames[index];
+
+            document.getElementById('hero-tag').textContent = game.tag;
+            document.getElementById('hero-title').textContent = game.title;
+            document.getElementById('hero-subtitle').textContent = game.subtitle;
+            document.getElementById('hero-rating').textContent = game.rating;
+            document.getElementById('hero-genre').textContent = game.genre;
+            document.getElementById('hero-cta-text').textContent = game.cta;
+            document.getElementById('hero-players-count').innerHTML = `${game.players} <span class="text-xs text-emerald-400 font-body font-semibold">LIVE</span>`;
+            document.getElementById('hero-artwork-container').innerHTML = game.svgArt;
+            document.getElementById('hero-bg-gradient').style.background = game.gradient;
+
+            renderHeroSwitcher();
+        }
+
+        function launchFeaturedGame() {
+            const game = featuredGames[activeHeroIndex];
+            launchGameById(game.libraryId);
+        }
+
+        /* ==========================================================================
+           3. FILTERABLE GAME STORE / LIBRARY GRID (8 PLAYABLE TITLES)
+           ========================================================================== */
+        let currentFilter = 'ALL';
+        let currentSearch = '';
+
+        function renderGamesGrid() {
+            const grid = document.getElementById('games-grid');
+            const filtered = gameLibrary.filter(game => {
+                const matchesGenre = currentFilter === 'ALL' || game.tags.includes(currentFilter);
+                const matchesSearch = game.title.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                                      game.category.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                                      game.desc.toLowerCase().includes(currentSearch.toLowerCase());
+                return matchesGenre && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 glass-panel rounded-2xl">
+                        <i class="fa-solid fa-satellite-dish text-4xl text-slate-500 mb-3"></i>
+                        <p class="font-display text-lg text-slate-300">No titles matched your radar query.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(game => {
+                const best = getHighScore(game.key);
+                return `
+                <div class="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div onclick="launchGameById(${game.id})" class="cursor-pointer h-48 relative overflow-hidden flex items-center justify-center border-b border-white/10" style="background: radial-gradient(circle at 50% 40%, ${game.color}33, #07090e 85%);">
+                            <div class="absolute inset-0 cyber-grid opacity-50"></div>
+                            <i class="fa-solid ${game.icon} text-6xl transition-transform duration-500 group-hover:scale-125" style="color: ${game.color}; filter: drop-shadow(0 0 18px ${game.color}88);"></i>
+
+                            <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-display font-bold text-[10px] uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span> PLAYABLE
+                                </span>
+                                <span class="px-2.5 py-1 rounded bg-nexus-gold/20 border border-nexus-gold/40 text-nexus-gold font-bold text-xs flex items-center gap-1">
+                                    <i class="fa-solid fa-trophy text-[10px]"></i> ${best.toLocaleString()}
+                                </span>
+                            </div>
+
+                            <div class="absolute bottom-3 left-3.5">
+                                <span class="px-2 py-0.5 rounded bg-black/75 border border-white/10 font-display text-[10px] uppercase tracking-widest text-slate-300">
+                                    ${game.tags.join(' // ')}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h3 class="font-display font-bold text-xl text-white group-hover:text-nexus-cyan transition-colors">${game.title}</h3>
+                                <span class="text-xs font-display text-nexus-gold"><i class="fa-solid fa-star"></i> ${game.rating}</span>
+                            </div>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-4">${game.desc}</p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6 pt-3 border-t border-white/10 flex items-center justify-between">
+                        <div>
+                            <span class="block text-[10px] font-display uppercase tracking-widest text-slate-400">${game.players}</span>
+                            <span class="font-display font-bold text-xs ${game.price.startsWith('NEW') ? 'text-nexus-gold' : 'text-emerald-400'}">${game.price}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openGameModal(${game.id})" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/15 text-slate-200 text-xs font-display uppercase tracking-wider border border-white/10 transition-all">
+                                Inspect
+                            </button>
+                            <button onclick="launchGameById(${game.id})" class="px-4 py-2 rounded-lg bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-bold text-xs uppercase tracking-wider hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+                                <i class="fa-solid fa-play text-[10px]"></i> Play Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-nexus-cyan', 'text-nexus-bg');
+                    b.classList.add('bg-white/5', 'text-slate-300');
+                });
+                btn.classList.remove('bg-white/5', 'text-slate-300');
+                btn.classList.add('bg-nexus-cyan', 'text-nexus-bg');
+                currentFilter = btn.dataset.filter;
+                renderGamesGrid();
+            });
+        });
+
+        /* ==========================================================================
+           4. FULL-SCREEN PLAYABLE CLOUD GAME ENGINE (ALL 8 GAMES + HITSTOP/SHAKE)
+           ========================================================================== */
+        const emuModal = document.getElementById('playable-game-modal');
+        const emuCanvas = document.getElementById('emu-canvas');
+        const emuCtx = emuCanvas.getContext('2d');
+        const emuContainer = document.getElementById('emu-canvas-container');
+
+        let emuEngine = {
+            active: false,
+            gameId: null,
+            gameKey: '',
+            rafId: null,
+            lastTime: 0,
+            hitstop: 0,
+            shake: 0,
+            keys: {},
+            pointer: { x: 0, y: 0, down: false },
+            particles: [],
+            floatingTexts: [],
+            state: {}
+        };
+
+        function triggerHitstop(duration = 0.045, shakeMag = 8) {
+            emuEngine.hitstop = Math.max(emuEngine.hitstop, duration);
+            emuEngine.shake = Math.max(emuEngine.shake, shakeMag);
+        }
+
+        function resizeEmuCanvas() {
+            if (!emuEngine.active) return;
+            const rect = emuContainer.getBoundingClientRect();
+            emuCanvas.width = Math.max(320, rect.width);
+            emuCanvas.height = Math.max(260, rect.height);
+        }
+
+        window.addEventListener('resize', resizeEmuCanvas);
+
+        function spawnEmuParticles(x, y, color, count = 16, speed = 180) {
+            for (let i = 0; i < count; i++) {
+                const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const spd = speed * (0.4 + Math.random() * 0.8);
+                emuEngine.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    life: 1,
+                    size: 2 + Math.random() * 3,
+                    color
+                });
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color = '#00f0ff') {
+            emuEngine.floatingTexts.push({ x, y, text, color, life: 1.0 });
+        }
+
+        function updateEmuParticlesAndText(dt) {
+            for (let i = emuEngine.particles.length - 1; i >= 0; i--) {
+                const p = emuEngine.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt * 1.9;
+                if (p.life <= 0) { emuEngine.particles.splice(i, 1); continue; }
+                emuCtx.globalAlpha = Math.max(0, p.life);
+                emuCtx.fillStyle = p.color;
+                emuCtx.beginPath();
+                emuCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                emuCtx.fill();
+            }
+            emuCtx.globalAlpha = 1;
+
+            for (let i = emuEngine.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = emuEngine.floatingTexts[i];
+                ft.y -= 45 * dt;
+                ft.life -= dt * 1.25;
+                if (ft.life <= 0) { emuEngine.floatingTexts.splice(i, 1); continue; }
+                emuCtx.globalAlpha = Math.max(0, ft.life);
+                emuCtx.fillStyle = ft.color;
+                emuCtx.font = 'bold 16px Orbitron, sans-serif';
+                emuCtx.textAlign = 'center';
+                emuCtx.fillText(ft.text, ft.x, ft.y);
+            }
+            emuCtx.globalAlpha = 1;
+        }
+
+        function setEmuHUD(l1, v1, l2, v2, l3, v3, currentScore = 0) {
+            document.getElementById('emu-stat1-label').textContent = l1;
+            document.getElementById('emu-stat1-val').textContent = v1;
+            document.getElementById('emu-stat2-label').textContent = l2;
+            document.getElementById('emu-stat2-val').textContent = v2;
+            document.getElementById('emu-stat3-label').textContent = l3;
+            document.getElementById('emu-stat3-val').textContent = v3;
+            const best = Math.max(getHighScore(emuEngine.gameKey), currentScore);
+            document.getElementById('emu-best-val').textContent = best.toLocaleString();
+        }
+
+        function triggerEmuGameOver(title, statsSummary, finalScore = 0) {
+            emuEngine.state.gameOver = true;
+            const isNewBest = saveHighScore(emuEngine.gameKey, finalScore);
+            renderGamesGrid();
+            const best = getHighScore(emuEngine.gameKey);
+            document.getElementById('emu-over-title').textContent = title;
+            document.getElementById('emu-over-stats').textContent = `${statsSummary} • Best: ${best.toLocaleString()}${isNewBest ? ' (NEW RECORD!)' : ''}`;
+            const overEl = document.getElementById('emu-gameover-overlay');
+            overEl.classList.remove('hidden');
+            overEl.classList.add('flex');
+            NexusAudio.damage();
+        }
+
+        function launchGameById(id) {
+            const game = gameLibrary.find(g => g.id === id);
+            if (!game) return;
+
+            if (emuEngine.rafId) cancelAnimationFrame(emuEngine.rafId);
+            closeGameModal();
+            closeTrailerModal();
+
+            emuEngine.active = true;
+            emuEngine.gameId = game.id;
+            emuEngine.gameKey = game.key;
+            emuEngine.particles = [];
+            emuEngine.floatingTexts = [];
+            emuEngine.hitstop = 0;
+            emuEngine.shake = 0;
+            emuEngine.keys = {};
+
+            document.getElementById('emu-game-title').textContent = game.title;
+            document.getElementById('emu-game-genre').textContent = game.tags.join(' // ');
+            document.getElementById('emu-best-val').textContent = getHighScore(game.key).toLocaleString();
+            const iconEl = document.getElementById('emu-game-icon');
+            iconEl.className = `fa-solid ${game.icon}`;
+            const iconBox = document.getElementById('emu-game-icon-box');
+            iconBox.style.color = game.color;
+            iconBox.style.borderColor = `${game.color}66`;
+            iconBox.style.background = `${game.color}22`;
+
+            const overEl = document.getElementById('emu-gameover-overlay');
+            overEl.classList.add('hidden');
+            overEl.classList.remove('flex');
+
+            emuModal.classList.remove('hidden');
+            emuModal.classList.add('flex');
+
+            resizeEmuCanvas();
+            initSpecificGame(game.key);
+            updateAudioIcons();
+
+            emuEngine.lastTime = performance.now();
+            emuEngine.rafId = requestAnimationFrame(emuLoop);
+            NexusAudio.powerup();
+            showToast(`Cloud Session Connected: ${game.title}`, 'cyan');
+        }
+
+        function restartCurrentGame() {
+            if (emuEngine.gameId) launchGameById(emuEngine.gameId);
+        }
+
+        function closePlayableGame() {
+            emuEngine.active = false;
+            if (emuEngine.rafId) {
+                cancelAnimationFrame(emuEngine.rafId);
+                emuEngine.rafId = null;
+            }
+            emuModal.classList.add('hidden');
+            emuModal.classList.remove('flex');
+        }
+
+        /* --------------------------------------------------------------------------
+           GAME INITIALIZERS (ALL 8 GAMES)
+           -------------------------------------------------------------------------- */
+        function initSpecificGame(key) {
+            const W = emuCanvas.width;
+            const H = emuCanvas.height;
+            emuEngine.pointer = { x: W / 2, y: H / 2, down: false };
+
+            const btnLeft = document.getElementById('emu-btn-left');
+            const btnRight = document.getElementById('emu-btn-right');
+            const actionLabel = document.getElementById('emu-action-label');
+            const hintEl = document.getElementById('emu-controls-hint');
+
+            if (key === 'cyber-vanguard') {
+                hintEl.textContent = 'Click/Tap enemies & bosses to shoot • Intercept crimson bolts • SPACE for Neural Shockwave';
+                actionLabel.textContent = 'Neural Shockwave (SPACE)';
+                btnLeft.classList.add('hidden');
+                btnRight.classList.add('hidden');
+                emuEngine.state = {
+                    gameOver: false, score: 0, hp: 100, wave: 1, kills: 0,
+                    pulseCharge: 100, pulseWaveRadius: 0,
+                    enemies: [], projectiles: [], covers: [], spawnTimer: 0.4
+                };
+                for (let i = 0; i < 4; i++) {
+                    emuEngine.state.covers.push({
+                        x: (W / 5) * (i + 1) - 48, y: H * 0.62, w: 96, h: 32, hp: 3, maxHp: 3
+                    });
+                }
+            }
+            else if (key === 'aether-fall') {
+                hintEl.textContent = 'Move with Mouse/Touch or WASD/Arrows • Twin Arcane Bolts • Dodge Eclipse fireballs • SPACE for Nova';
+                actionLabel.textContent = 'Arcane Nova (SPACE)';
+                btnLeft.classList.remove('hidden');
+                btnRight.classList.remove('hidden');
+                emuEngine.state = {
+                    gameOver: false, score: 0, hp: 100, crystals: 0, wave: 1,
+                    player: { x: W * 0.18, y: H * 0.5, r: 18 },
+                    bolts: [], enemies: [], enemyShots: [], gems: [],
+                    boss: null, shootTimer: 0, spawnTimer: 0.5
+                };
+            }
+            else if (key === 'void-protocol') {
+                hintEl.textContent = 'Steer Dreadnought with Mouse/Touch or A/D/Arrows • Dodge plasma salvos • SPACE deploys Drones';
+                actionLabel.textContent = 'Deploy Drones (SPACE)';
+                btnLeft.classList.remove('hidden');
+                btnRight.classList.remove('hidden');
+                emuEngine.state = {
+                    gameOver: false, score: 0, hull: 100, wave: 1,
+                    ship: { x: W / 2, y: H - 75 },
+                    lasers: [], cruisers: [], enemyShots: [], drones: [], boss: null,
+                    stars: Array.from({ length: 65 }, () => ({
+                        x: Math.random() * W, y: Math.random() * H, s: 1 + Math.random() * 2, v: 60 + Math.random() * 140
+                    })),
+                    fireTimer: 0, spawnTimer: 0.4
+                };
+            }
+            else if (key === 'neon-drift') {
+                hintEl.textContent = 'Steer A/D, Arrows, or Tap Left/Right • Hit Cyan Boost Pads • Dodge Pulse Mines • SPACE for Nitro';
+                actionLabel.textContent = 'Hyper Nitro (SPACE)';
+                btnLeft.classList.remove('hidden');
+                btnRight.classList.remove('hidden');
+                emuEngine.state = {
+                    gameOver: false, score: 0, speed: 720, shield: 100,
+                    laneX: 0, roadOffset: 0, nitroTimer: 0, obstacles: [], spawnTimer: 0.4
+                };
+            }
+            else if (key === 'apex-striker') {
+                hintEl.textContent = 'Click/Tap to Grapple-Dash & Railgun Bots • Intercept tracer shots • SPACE for Multi-Rail Blitz';
+                actionLabel.textContent = 'Railgun Overcharge (SPACE)';
+                btnLeft.classList.add('hidden');
+                btnRight.classList.add('hidden');
+                emuEngine.state = {
+                    gameOver: false, score: 0, timeLeft: 45.0, combo: 1,
+                    player: { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 16 },
+                    grappleLine: null, railBeams: [], bots: [], enemyShots: [], spawnTimer: 1.5
+                };
+                for (let i = 0; i < 5; i++) spawnApexBot();
+            }
+            else if (key === 'chrono-ronin') {
+                hintEl.textContent = 'Press Left/Right (or Tap sides) to Parry Samurai & Shurikens • SPACE for Time-Dilation Slash';
+                actionLabel.textContent = 'Time-Dilation Slash (SPACE)';
+                btnLeft.classList.remove('hidden');
+                btnRight.classList.remove('hidden');
+                emuEngine.state = {
+                    gameOver: false, score: 0, hp: 100, parries: 0,
+                    slowMoTimer: 0, slashAnim: null, enemies: [], spawnTimer: 0.5
+                };
+            }
+            else if (key === 'orbital-siege') {
+                hintEl.textContent = 'Click/Tap any grid slot to build Plasma Turrets (75 CR) • SPACE or Button calls Orbital Strike (120 CR)';
+                actionLabel.textContent = 'Orbital Strike (SPACE)';
+                btnLeft.classList.add('hidden');
+                btnRight.classList.add('hidden');
+                const lanes = [H * 0.28, H * 0.5, H * 0.72];
+                emuEngine.state = {
+                    gameOver: false, score: 0, baseHp: 100, wave: 1, credits: 200,
+                    lanes, turrets: [], enemies: [], shots: [], spawnTimer: 0.8, waveKills: 0
+                };
+            }
+            else if (key === 'pulse-breaker') {
+                hintEl.textContent = 'Move Paddle with Mouse/Touch or A/D/Arrows • SPACE launches Laser Salvo • Break all Neon Bricks!';
+                actionLabel.textContent = 'Laser Salvo (SPACE)';
+                btnLeft.classList.remove('hidden');
+                btnRight.classList.remove('hidden');
+                const bricks = [];
+                const rows = 5;
+                const cols = Math.max(6, Math.floor((W - 80) / 86));
+                const bw = (W - 80) / cols - 8;
+                const palette = ['#00f0ff', '#9d00ff', '#ff0055', '#ffb800', '#00f0ff'];
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        bricks.push({
+                            x: 44 + c * (bw + 8),
+                            y: 54 + r * 28,
+                            w: bw, h: 20,
+                            hp: r === 0 ? 2 : 1,
+                            color: palette[r % palette.length]
+                        });
+                    }
+                }
+                emuEngine.state = {
+                    gameOver: false, score: 0, lives: 3, stage: 1,
+                    paddle: { x: W / 2 - 68, y: H - 46, w: 136, h: 16, wideTimer: 0 },
+                    balls: [{ x: W / 2, y: H - 72, vx: 290, vy: -330, r: 9 }],
+                    powerups: [], lasers: [], bricks, laserCooldown: 0
+                };
+            }
+        }
+
+        function spawnApexBot() {
+            const W = emuCanvas.width;
+            const H = emuCanvas.height;
+            emuEngine.state.bots.push({
+                x: 50 + Math.random() * (W - 100),
+                y: 50 + Math.random() * (H - 100),
+                vx: (Math.random() - 0.5) * 150,
+                vy: (Math.random() - 0.5) * 150,
+                r: 20,
+                fireTimer: 1.5 + Math.random() * 1.8,
+                color: Math.random() > 0.3 ? '#ff0055' : '#ffb800'
+            });
+        }
+
+        /* --------------------------------------------------------------------------
+           INPUT HANDLERS
+           -------------------------------------------------------------------------- */
+        function handleEmuPointerDown(clientX, clientY) {
+            if (!emuEngine.active || emuEngine.state.gameOver) return;
+            const rect = emuCanvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            emuEngine.pointer = { x, y, down: true };
+
+            const key = emuEngine.gameKey;
+            const st = emuEngine.state;
+            const W = emuCanvas.width;
+
+            if (key === 'cyber-vanguard') {
+                NexusAudio.shot();
+                spawnEmuParticles(x, y, '#00f0ff', 8, 120);
+                // Intercept enemy projectiles first
+                for (let i = st.projectiles.length - 1; i >= 0; i--) {
+                    const pr = st.projectiles[i];
+                    if (Math.hypot(x - pr.x, y - pr.y) <= pr.r + 18) {
+                        st.projectiles.splice(i, 1);
+                        st.score += 50;
+                        NexusAudio.hit();
+                        spawnEmuParticles(pr.x, pr.y, '#ffb800', 12, 140);
+                        spawnFloatingText(pr.x, pr.y, 'INTERCEPT +50', '#ffb800');
+                        return;
+                    }
+                }
+                for (let i = st.enemies.length - 1; i >= 0; i--) {
+                    const e = st.enemies[i];
+                    if (Math.hypot(x - e.x, y - e.y) <= e.r + 16) {
+                        e.hp--;
+                        NexusAudio.hit();
+                        triggerHitstop(0.025, e.isBoss ? 10 : 4);
+                        if (e.hp <= 0) {
+                            st.enemies.splice(i, 1);
+                            st.kills++;
+                            const pts = (e.isBoss ? 800 : 150) * st.wave;
+                            st.score += pts;
+                            st.pulseCharge = Math.min(100, st.pulseCharge + (e.isBoss ? 50 : 20));
+                            NexusAudio.explosion();
+                            spawnEmuParticles(e.x, e.y, '#ff0055', e.isBoss ? 36 : 20, 240);
+                            spawnFloatingText(e.x, e.y - 14, `${e.isBoss ? 'BOSS ' : ''}+${pts}`, '#00f0ff');
+                            if (st.kills % 6 === 0) st.wave++;
+                        } else {
+                            spawnEmuParticles(e.x, e.y, '#ffb800', 10, 140);
+                            spawnFloatingText(e.x, e.y - 12, `HP ${e.hp}`, '#ffb800');
+                        }
+                        return;
+                    }
+                }
+                for (let i = st.covers.length - 1; i >= 0; i--) {
+                    const c = st.covers[i];
+                    if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+                        c.hp--;
+                        spawnEmuParticles(x, y, '#ffb800', 12, 140);
+                        if (c.hp <= 0) {
+                            st.covers.splice(i, 1);
+                            st.score += 75;
+                            spawnFloatingText(c.x + c.w / 2, c.y, 'COVER SHATTERED!', '#ffb800');
+                        }
+                        break;
+                    }
+                }
+            }
+            else if (key === 'neon-drift') {
+                if (x < W / 2) st.laneX = Math.max(-0.85, st.laneX - 0.38);
+                else st.laneX = Math.min(0.85, st.laneX + 0.38);
+            }
+            else if (key === 'apex-striker') {
+                const p = st.player;
+                const ang = Math.atan2(y - p.y, x - p.x);
+                p.vx = Math.cos(ang) * 640;
+                p.vy = Math.sin(ang) * 640;
+                st.grappleLine = { x1: p.x, y1: p.y, x2: x, y2: y, life: 0.28 };
+                NexusAudio.shot();
+                let closest = null;
+                let minDist = 360;
+                st.bots.forEach(b => {
+                    const d = Math.hypot(b.x - x, b.y - y);
+                    if (d < minDist) { minDist = d; closest = b; }
+                });
+                if (closest) {
+                    st.bots.splice(st.bots.indexOf(closest), 1);
+                    st.railBeams.push({ x1: p.x, y1: p.y, x2: closest.x, y2: closest.y, life: 0.35 });
+                    const pts = 200 * st.combo;
+                    st.score += pts;
+                    st.combo = Math.min(10, st.combo + 1);
+                    triggerHitstop(0.035, 7);
+                    NexusAudio.explosion();
+                    spawnEmuParticles(closest.x, closest.y, '#00f0ff', 24, 240);
+                    spawnFloatingText(closest.x, closest.y - 10, `RAILGUN +${pts}`, '#00f0ff');
+                    spawnApexBot();
+                } else {
+                    st.combo = 1;
+                }
+            }
+            else if (key === 'chrono-ronin') {
+                performRoninParry(x < W / 2 ? 'LEFT' : 'RIGHT');
+            }
+            else if (key === 'orbital-siege') {
+                if (st.credits >= 75) {
+                    let bestLane = st.lanes[0];
+                    let bestDiff = Infinity;
+                    st.lanes.forEach(ly => {
+                        const d = Math.abs(y - ly);
+                        if (d < bestDiff) { bestDiff = d; bestLane = ly; }
+                    });
+                    const tx = Math.max(85, Math.min(W - 140, Math.round(x / 68) * 68));
+                    const existing = st.turrets.find(t => Math.abs(t.x - tx) < 34 && Math.abs(t.y - bestLane) < 25);
+                    if (existing) {
+                        if (st.credits >= 100) {
+                            existing.level++;
+                            st.credits -= 100;
+                            NexusAudio.powerup();
+                            spawnFloatingText(existing.x, existing.y - 22, `TURRET LV.${existing.level}`, '#00f0ff');
+                        }
+                    } else {
+                        st.credits -= 75;
+                        st.turrets.push({ x: tx, y: bestLane, level: 1, cd: 0 });
+                        NexusAudio.hit();
+                        spawnEmuParticles(tx, bestLane, '#00f0ff', 14, 130);
+                    }
+                } else {
+                    spawnFloatingText(x, y, 'NEED 75 CR', '#ff0055');
+                }
+            }
+        }
+
+        function triggerEmuSpecialAction() {
+            if (!emuEngine.active || emuEngine.state.gameOver) return;
+            const key = emuEngine.gameKey;
+            const st = emuEngine.state;
+            const W = emuCanvas.width;
+            const H = emuCanvas.height;
+
+            if (key === 'cyber-vanguard') {
+                if (st.pulseCharge >= 50) {
+                    st.pulseCharge = 0;
+                    st.pulseWaveRadius = 20;
+                    const cleared = st.enemies.length;
+                    st.enemies.forEach(e => spawnEmuParticles(e.x, e.y, '#00f0ff', 20, 220));
+                    st.enemies = [];
+                    st.projectiles = [];
+                    st.score += cleared * 200 + 150;
+                    triggerHitstop(0.06, 12);
+                    NexusAudio.explosion();
+                    spawnFloatingText(W / 2, H / 2, 'NEURAL SHOCKWAVE!', '#00f0ff');
+                }
+            }
+            else if (key === 'aether-fall') {
+                st.enemies.forEach(e => spawnEmuParticles(e.x, e.y, '#ff0055', 18, 200));
+                st.score += st.enemies.length * 120;
+                st.enemies = [];
+                st.enemyShots = [];
+                if (st.boss) st.boss.hp -= 12;
+                triggerHitstop(0.05, 10);
+                NexusAudio.powerup();
+                spawnFloatingText(st.player.x, st.player.y - 25, 'ARCANE NOVA!', '#9d00ff');
+            }
+            else if (key === 'void-protocol') {
+                if (st.drones.length < 4) {
+                    st.drones.push({ angle: 0, dist: 55 }, { angle: Math.PI, dist: 55 });
+                    NexusAudio.powerup();
+                    spawnFloatingText(st.ship.x, st.ship.y - 30, 'INTERCEPTOR DRONES ONLINE', '#00f0ff');
+                }
+            }
+            else if (key === 'neon-drift') {
+                st.nitroTimer = 2.2;
+                st.speed = Math.min(1340, st.speed + 260);
+                NexusAudio.powerup();
+                spawnFloatingText(W / 2, H * 0.6, '1,200+ KM/H OVERDRIVE!', '#00f0ff');
+            }
+            else if (key === 'apex-striker') {
+                st.bots.forEach(b => {
+                    st.railBeams.push({ x1: st.player.x, y1: st.player.y, x2: b.x, y2: b.y, life: 0.4 });
+                    spawnEmuParticles(b.x, b.y, '#ffb800', 18, 210);
+                });
+                st.score += st.bots.length * 150;
+                st.bots = [];
+                st.enemyShots = [];
+                for (let i = 0; i < 4; i++) spawnApexBot();
+                triggerHitstop(0.05, 10);
+                NexusAudio.explosion();
+                spawnFloatingText(st.player.x, st.player.y - 20, 'MULTI-RAIL BLITZ!', '#ffb800');
+            }
+            else if (key === 'chrono-ronin') {
+                st.slowMoTimer = 2.5;
+                NexusAudio.powerup();
+                performRoninParry('BOTH');
+            }
+            else if (key === 'orbital-siege') {
+                if (st.credits >= 120) {
+                    st.credits -= 120;
+                    st.enemies.forEach(e => { e.hp -= 5; spawnEmuParticles(e.x, e.y, '#00f0ff', 16, 180); });
+                    triggerHitstop(0.06, 12);
+                    NexusAudio.explosion();
+                    spawnFloatingText(W / 2, H / 2, 'ORBITAL BEAM STRIKE!', '#00f0ff');
+                } else {
+                    spawnFloatingText(W / 2, H - 50, 'NEED 120 CR FOR STRIKE', '#ff0055');
+                }
+            }
+            else if (key === 'pulse-breaker') {
+                if (st.laserCooldown <= 0) {
+                    st.laserCooldown = 1.6;
+                    const p = st.paddle;
+                    st.lasers.push({ x: p.x + 14, y: p.y - 8 }, { x: p.x + p.w - 14, y: p.y - 8 });
+                    NexusAudio.shot();
+                }
+            }
+        }
+
+        function performRoninParry(side) {
+            const st = emuEngine.state;
+            const W = emuCanvas.width;
+            const H = emuCanvas.height;
+            const cx = W / 2;
+            const cy = H * 0.68;
+
+            st.slashAnim = { side, life: 0.25 };
+            let parriedAny = false;
+
+            for (let i = st.enemies.length - 1; i >= 0; i--) {
+                const e = st.enemies[i];
+                const dist = Math.abs(e.x - cx);
+                const matchesSide = side === 'BOTH' || e.side === side;
+                if (matchesSide && dist < 185) {
+                    e.hp--;
+                    parriedAny = true;
+                    st.slowMoTimer = 0.85;
+                    triggerHitstop(0.04, 8);
+                    NexusAudio.parry();
+                    if (e.hp <= 0) {
+                        st.enemies.splice(i, 1);
+                        st.parries++;
+                        st.score += e.isBoss ? 750 : 300;
+                        spawnEmuParticles(e.x, e.y, '#00f0ff', 28, 260);
+                        spawnFloatingText(e.x, e.y - 30, `CHRONO PARRY +${e.isBoss ? 750 : 300}!`, '#00f0ff');
+                    } else {
+                        e.x += e.side === 'LEFT' ? -95 : 95;
+                        spawnFloatingText(e.x, e.y - 25, `DEFLECT (HP ${e.hp})`, '#ffb800');
+                    }
+                }
+            }
+            if (!parriedAny) NexusAudio.bounce();
+        }
+
+        emuCanvas.addEventListener('mousedown', (e) => handleEmuPointerDown(e.clientX, e.clientY));
+        emuCanvas.addEventListener('mousemove', (e) => {
+            if (!emuEngine.active) return;
+            const rect = emuCanvas.getBoundingClientRect();
+            emuEngine.pointer.x = e.clientX - rect.left;
+            emuEngine.pointer.y = e.clientY - rect.top;
+        });
+        emuCanvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const t = e.touches[0];
+            handleEmuPointerDown(t.clientX, t.clientY);
+        }, { passive: false });
+        emuCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const t = e.touches[0];
+            const rect = emuCanvas.getBoundingClientRect();
+            emuEngine.pointer.x = t.clientX - rect.left;
+            emuEngine.pointer.y = t.clientY - rect.top;
+        }, { passive: false });
+
+        window.addEventListener('keydown', (e) => {
+            if (!emuEngine.active) return;
+            emuEngine.keys[e.code] = true;
+            if (e.code === 'Space') { e.preventDefault(); triggerEmuSpecialAction(); }
+            if (emuEngine.gameKey === 'chrono-ronin') {
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') performRoninParry('LEFT');
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') performRoninParry('RIGHT');
+            }
+            if (emuEngine.gameKey === 'neon-drift') {
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') emuEngine.state.laneX = Math.max(-0.85, emuEngine.state.laneX - 0.35);
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') emuEngine.state.laneX = Math.min(0.85, emuEngine.state.laneX + 0.35);
+            }
+        });
+        window.addEventListener('keyup', (e) => { emuEngine.keys[e.code] = false; });
+
+        document.getElementById('emu-btn-action').addEventListener('click', triggerEmuSpecialAction);
+        document.getElementById('emu-btn-left').addEventListener('click', () => {
+            if (emuEngine.gameKey === 'chrono-ronin') performRoninParry('LEFT');
+            else if (emuEngine.gameKey === 'neon-drift') emuEngine.state.laneX = Math.max(-0.85, emuEngine.state.laneX - 0.38);
+            else if (emuEngine.gameKey === 'void-protocol') emuEngine.state.ship.x = Math.max(40, emuEngine.state.ship.x - 55);
+            else if (emuEngine.gameKey === 'aether-fall') emuEngine.state.player.y = Math.max(40, emuEngine.state.player.y - 50);
+            else if (emuEngine.gameKey === 'pulse-breaker') emuEngine.state.paddle.x = Math.max(12, emuEngine.state.paddle.x - 65);
+        });
+        document.getElementById('emu-btn-right').addEventListener('click', () => {
+            if (emuEngine.gameKey === 'chrono-ronin') performRoninParry('RIGHT');
+            else if (emuEngine.gameKey === 'neon-drift') emuEngine.state.laneX = Math.min(0.85, emuEngine.state.laneX + 0.38);
+            else if (emuEngine.gameKey === 'void-protocol') emuEngine.state.ship.x = Math.min(emuCanvas.width - 40, emuEngine.state.ship.x + 55);
+            else if (emuEngine.gameKey === 'aether-fall') emuEngine.state.player.y = Math.min(emuCanvas.height - 40, emuEngine.state.player.y + 50);
+            else if (emuEngine.gameKey === 'pulse-breaker') emuEngine.state.paddle.x = Math.min(emuCanvas.width - emuEngine.state.paddle.w - 12, emuEngine.state.paddle.x + 65);
+        });
+
+        /* --------------------------------------------------------------------------
+           MAIN EMULATOR FRAME UPDATE & RENDERER (WITH HITSTOP & SCREEN SHAKE)
+           -------------------------------------------------------------------------- */
+        function emuLoop(now) {
+            if (!emuEngine.active) return;
+            const rawDt = Math.min(0.05, (now - emuEngine.lastTime) / 1000);
+            emuEngine.lastTime = now;
+
+            if (emuEngine.hitstop > 0) {
+                emuEngine.hitstop -= rawDt;
+                emuEngine.rafId = requestAnimationFrame(emuLoop);
+                return;
+            }
+
+            const W = emuCanvas.width;
+            const H = emuCanvas.height;
+            const st = emuEngine.state;
+
+            emuCtx.save();
+            if (emuEngine.shake > 0.2) {
+                const sx = (Math.random() - 0.5) * emuEngine.shake * 2;
+                const sy = (Math.random() - 0.5) * emuEngine.shake * 2;
+                emuCtx.translate(sx, sy);
+                emuEngine.shake *= 0.85;
+            } else {
+                emuEngine.shake = 0;
+            }
+
+            if (!st.gameOver) {
+                switch (emuEngine.gameKey) {
+                    case 'cyber-vanguard': updateCyberVanguard(rawDt, W, H); break;
+                    case 'aether-fall': updateAetherFall(rawDt, W, H); break;
+                    case 'void-protocol': updateVoidProtocol(rawDt, W, H); break;
+                    case 'neon-drift': updateNeonDrift(rawDt, W, H); break;
+                    case 'apex-striker': updateApexStriker(rawDt, W, H); break;
+                    case 'chrono-ronin': updateChronoRonin(rawDt, W, H); break;
+                    case 'orbital-siege': updateOrbitalSiege(rawDt, W, H); break;
+                    case 'pulse-breaker': updatePulseBreaker(rawDt, W, H); break;
+                }
+            }
+
+            updateEmuParticlesAndText(rawDt);
+            emuCtx.restore();
+            emuEngine.rafId = requestAnimationFrame(emuLoop);
+        }
+
+        // 1. CYBER VANGUARD (with projectiles & Dread Bosses)
+        function updateCyberVanguard(dt, W, H) {
+            const st = emuEngine.state;
+            emuCtx.fillStyle = '#060911';
+            emuCtx.fillRect(0, 0, W, H);
+            emuCtx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+            for (let x = 0; x < W; x += 50) { emuCtx.beginPath(); emuCtx.moveTo(x, 0); emuCtx.lineTo(x, H); emuCtx.stroke(); }
+            for (let y = 0; y < H; y += 50) { emuCtx.beginPath(); emuCtx.moveTo(0, y); emuCtx.lineTo(W, y); emuCtx.stroke(); }
+
+            st.spawnTimer -= dt;
+            if (st.spawnTimer <= 0 && st.enemies.length < 4 + st.wave) {
+                const isBoss = st.wave % 3 === 0 && !st.enemies.some(e => e.isBoss);
+                st.spawnTimer = Math.max(0.55, 1.35 - st.wave * 0.1);
+                st.enemies.push({
+                    x: 80 + Math.random() * (W - 160),
+                    y: 75 + Math.random() * (H * 0.36),
+                    r: isBoss ? 38 : 22,
+                    hp: isBoss ? 6 + st.wave : 1,
+                    maxHp: isBoss ? 6 + st.wave : 1,
+                    isBoss,
+                    shotTimer: isBoss ? 1.3 : 2.3
+                });
+            }
+
+            for (let i = st.enemies.length - 1; i >= 0; i--) {
+                const e = st.enemies[i];
+                e.shotTimer -= dt;
+                if (e.shotTimer <= 0) {
+                    e.shotTimer = e.isBoss ? 1.15 : 2.4;
+                    st.projectiles.push({
+                        x: e.x, y: e.y + e.r,
+                        vx: (Math.random() - 0.5) * 90,
+                        vy: 145 + st.wave * 14,
+                        r: e.isBoss ? 10 : 7
+                    });
+                }
+
+                emuCtx.beginPath();
+                emuCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+                emuCtx.fillStyle = e.isBoss ? 'rgba(255, 184, 0, 0.25)' : 'rgba(255, 0, 85, 0.22)';
+                emuCtx.fill();
+                emuCtx.strokeStyle = e.isBoss ? '#ffb800' : '#ff0055';
+                emuCtx.lineWidth = e.isBoss ? 3.5 : 2.5;
+                emuCtx.stroke();
+
+                emuCtx.fillStyle = '#00f0ff';
+                emuCtx.fillRect(e.x - (e.isBoss ? 18 : 12), e.y - 5, e.isBoss ? 36 : 24, 6);
+                if (e.isBoss) {
+                    emuCtx.fillStyle = '#ffb800';
+                    emuCtx.font = 'bold 10px Orbitron, sans-serif';
+                    emuCtx.textAlign = 'center';
+                    emuCtx.fillText(`BOSS ${e.hp}/${e.maxHp}`, e.x, e.y - e.r - 8);
+                }
+            }
+
+            for (let i = st.projectiles.length - 1; i >= 0; i--) {
+                const pr = st.projectiles[i];
+                pr.x += pr.vx * dt;
+                pr.y += pr.vy * dt;
+                emuCtx.beginPath();
+                emuCtx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+                emuCtx.fillStyle = '#ff0055';
+                emuCtx.fill();
+
+                let blocked = false;
+                for (let cIdx = st.covers.length - 1; cIdx >= 0; cIdx--) {
+                    const c = st.covers[cIdx];
+                    if (pr.x >= c.x && pr.x <= c.x + c.w && pr.y >= c.y && pr.y <= c.y + c.h) {
+                        c.hp--;
+                        blocked = true;
+                        spawnEmuParticles(pr.x, pr.y, '#00f0ff', 8, 120);
+                        if (c.hp <= 0) st.covers.splice(cIdx, 1);
+                        break;
+                    }
+                }
+                if (blocked) { st.projectiles.splice(i, 1); continue; }
+                if (pr.y > H) {
+                    st.projectiles.splice(i, 1);
+                    st.hp -= 12;
+                    triggerHitstop(0.03, 7);
+                    NexusAudio.damage();
+                    if (st.hp <= 0) {
+                        st.hp = 0;
+                        triggerEmuGameOver('OPERATIVE DOWN', `Score: ${st.score} • Wave ${st.wave}`, st.score);
+                    }
+                }
+            }
+
+            st.covers.forEach(c => {
+                emuCtx.fillStyle = 'rgba(0, 240, 255, 0.16)';
+                emuCtx.fillRect(c.x, c.y, c.w, c.h);
+                emuCtx.strokeStyle = '#00f0ff';
+                emuCtx.strokeRect(c.x, c.y, c.w, c.h);
+            });
+
+            if (st.pulseWaveRadius > 0) {
+                st.pulseWaveRadius += 760 * dt;
+                emuCtx.beginPath();
+                emuCtx.arc(W / 2, H / 2, st.pulseWaveRadius, 0, Math.PI * 2);
+                emuCtx.strokeStyle = '#00f0ff';
+                emuCtx.lineWidth = 5;
+                emuCtx.stroke();
+                if (st.pulseWaveRadius > Math.max(W, H)) st.pulseWaveRadius = 0;
+            }
+
+            setEmuHUD('SCORE', st.score, 'ARMOR', `${st.hp}%`, 'WAVE', `W-${st.wave} (${st.pulseCharge}%)`, st.score);
+        }
+
+        // 2. AETHER FALL: ECLIPSE (with enemy fireballs & Eclipse Boss)
+        function updateAetherFall(dt, W, H) {
+            const st = emuEngine.state;
+            const grad = emuCtx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#090718');
+            grad.addColorStop(1, '#160b28');
+            emuCtx.fillStyle = grad;
+            emuCtx.fillRect(0, 0, W, H);
+
+            const p = st.player;
+            if (emuEngine.keys['KeyW'] || emuEngine.keys['ArrowUp']) p.y -= 320 * dt;
+            else if (emuEngine.keys['KeyS'] || emuEngine.keys['ArrowDown']) p.y += 320 * dt;
+            else p.y += (emuEngine.pointer.y - p.y) * Math.min(1, dt * 8);
+            if (emuEngine.keys['KeyA'] || emuEngine.keys['ArrowLeft']) p.x -= 320 * dt;
+            else if (emuEngine.keys['KeyD'] || emuEngine.keys['ArrowRight']) p.x += 320 * dt;
+            else p.x += (emuEngine.pointer.x - p.x) * Math.min(1, dt * 8);
+            p.x = Math.max(25, Math.min(W - 25, p.x));
+            p.y = Math.max(25, Math.min(H - 25, p.y));
+
+            st.shootTimer -= dt;
+            if (st.shootTimer <= 0) {
+                st.shootTimer = 0.24;
+                st.bolts.push({ x: p.x + 18, y: p.y - 6, vx: 540 }, { x: p.x + 18, y: p.y + 6, vx: 540 });
+            }
+
+            st.spawnTimer -= dt;
+            if (st.spawnTimer <= 0) {
+                st.spawnTimer = 0.85;
+                st.enemies.push({ x: W + 30, y: 45 + Math.random() * (H - 90), vx: -200, r: 20, shotTimer: 1.4 });
+                if (Math.random() < 0.6) st.gems.push({ x: W + 30, y: 45 + Math.random() * (H - 90), vx: -150 });
+                if (!st.boss && st.score >= st.wave * 1200) {
+                    st.boss = { x: W - 90, y: H / 2, vy: 110, r: 42, hp: 28, maxHp: 28, shotTimer: 1.1 };
+                    spawnFloatingText(W / 2, 60, 'ECLIPSE BOSS ARRIVED!', '#ffb800');
+                }
+            }
+
+            for (let i = st.bolts.length - 1; i >= 0; i--) {
+                const b = st.bolts[i];
+                b.x += b.vx * dt;
+                emuCtx.fillStyle = '#00f0ff';
+                emuCtx.fillRect(b.x - 10, b.y - 3, 20, 6);
+                if (st.boss && Math.hypot(b.x - st.boss.x, b.y - st.boss.y) < st.boss.r + 8) {
+                    st.bolts.splice(i, 1);
+                    st.boss.hp--;
+                    st.score += 40;
+                    NexusAudio.hit();
+                    if (st.boss.hp <= 0) {
+                        st.score += 1500;
+                        st.wave++;
+                        triggerHitstop(0.06, 12);
+                        NexusAudio.explosion();
+                        spawnEmuParticles(st.boss.x, st.boss.y, '#ffb800', 40, 260);
+                        spawnFloatingText(st.boss.x, st.boss.y, 'ECLIPSE SLAIN +1500!', '#ffb800');
+                        st.boss = null;
+                    }
+                    continue;
+                }
+                if (b.x > W + 20) st.bolts.splice(i, 1);
+            }
+
+            if (st.boss) {
+                st.boss.y += st.boss.vy * dt;
+                if (st.boss.y < 70 || st.boss.y > H - 70) st.boss.vy *= -1;
+                st.boss.shotTimer -= dt;
+                if (st.boss.shotTimer <= 0) {
+                    st.boss.shotTimer = 1.25;
+                    [-0.25, 0, 0.25].forEach(ang => {
+                        st.enemyShots.push({ x: st.boss.x - 30, y: st.boss.y, vx: Math.cos(ang) * -280, vy: Math.sin(ang) * 280 });
+                    });
+                }
+                emuCtx.beginPath();
+                emuCtx.arc(st.boss.x, st.boss.y, st.boss.r, 0, Math.PI * 2);
+                emuCtx.fillStyle = 'rgba(157, 0, 255, 0.35)';
+                emuCtx.fill();
+                emuCtx.strokeStyle = '#ffb800';
+                emuCtx.lineWidth = 3;
+                emuCtx.stroke();
+            }
+
+            for (let i = st.enemyShots.length - 1; i >= 0; i--) {
+                const es = st.enemyShots[i];
+                es.x += es.vx * dt; es.y += es.vy * dt;
+                emuCtx.beginPath(); emuCtx.arc(es.x, es.y, 7, 0, Math.PI * 2); emuCtx.fillStyle = '#ff0055'; emuCtx.fill();
+                if (Math.hypot(es.x - p.x, es.y - p.y) < p.r + 7) {
+                    st.enemyShots.splice(i, 1);
+                    st.hp -= 15;
+                    triggerHitstop(0.04, 8);
+                    NexusAudio.damage();
+                    if (st.hp <= 0) { st.hp = 0; triggerEmuGameOver('AETHER ECLIPSED', `Score: ${st.score}`, st.score); return; }
+                } else if (es.x < -20 || es.y < -20 || es.y > H + 20) st.enemyShots.splice(i, 1);
+            }
+
+            for (let i = st.gems.length - 1; i >= 0; i--) {
+                const g = st.gems[i]; g.x += g.vx * dt;
+                emuCtx.fillStyle = '#00f0ff';
+                emuCtx.beginPath(); emuCtx.arc(g.x, g.y, 8, 0, Math.PI * 2); emuCtx.fill();
+                if (Math.hypot(g.x - p.x, g.y - p.y) < p.r + 12) {
+                    st.gems.splice(i, 1); st.crystals++; st.score += 100; NexusAudio.powerup();
+                } else if (g.x < -20) st.gems.splice(i, 1);
+            }
+
+            for (let i = st.enemies.length - 1; i >= 0; i--) {
+                const e = st.enemies[i]; e.x += e.vx * dt;
+                emuCtx.beginPath(); emuCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+                emuCtx.fillStyle = 'rgba(255, 0, 85, 0.3)'; emuCtx.fill(); emuCtx.strokeStyle = '#ff0055'; emuCtx.stroke();
+                let killed = false;
+                for (let j = st.bolts.length - 1; j >= 0; j--) {
+                    if (Math.hypot(st.bolts[j].x - e.x, st.bolts[j].y - e.y) < e.r + 10) {
+                        st.bolts.splice(j, 1); st.enemies.splice(i, 1); st.score += 150;
+                        NexusAudio.explosion(); spawnEmuParticles(e.x, e.y, '#ff0055', 16, 180); killed = true; break;
+                    }
+                }
+                if (killed) continue;
+                if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
+                    st.enemies.splice(i, 1); st.hp -= 20; NexusAudio.damage();
+                    if (st.hp <= 0) { st.hp = 0; triggerEmuGameOver('AETHER ECLIPSED', `Score: ${st.score}`, st.score); return; }
+                } else if (e.x < -30) st.enemies.splice(i, 1);
+            }
+
+            emuCtx.fillStyle = '#ff0055';
+            emuCtx.beginPath(); emuCtx.moveTo(p.x + 22, p.y); emuCtx.lineTo(p.x - 14, p.y - 14); emuCtx.lineTo(p.x - 14, p.y + 14); emuCtx.closePath(); emuCtx.fill();
+            setEmuHUD('SCORE', st.score, 'AETHER HP', `${st.hp}%`, 'CRYSTALS', st.crystals, st.score);
+        }
+
+        // 3. VOID PROTOCOL (with enemy plasma bolts & Flagship Boss)
+        function updateVoidProtocol(dt, W, H) {
+            const st = emuEngine.state;
+            emuCtx.fillStyle = '#04060c'; emuCtx.fillRect(0, 0, W, H);
+            st.stars.forEach(s => {
+                s.y += s.v * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+                emuCtx.fillStyle = 'rgba(255,255,255,0.6)'; emuCtx.fillRect(s.x, s.y, s.s, s.s);
+            });
+
+            const ship = st.ship; ship.y = H - 75;
+            if (emuEngine.keys['KeyA'] || emuEngine.keys['ArrowLeft']) ship.x -= 400 * dt;
+            else if (emuEngine.keys['KeyD'] || emuEngine.keys['ArrowRight']) ship.x += 400 * dt;
+            else ship.x += (emuEngine.pointer.x - ship.x) * Math.min(1, dt * 10);
+            ship.x = Math.max(35, Math.min(W - 35, ship.x));
+
+            st.fireTimer -= dt;
+            if (st.fireTimer <= 0) {
+                st.fireTimer = 0.22;
+                st.lasers.push({ x: ship.x - 14, y: ship.y - 20, vy: -620 }, { x: ship.x + 14, y: ship.y - 20, vy: -620 });
+                st.drones.forEach(d => {
+                    d.angle += 3.5 * dt;
+                    st.lasers.push({ x: ship.x + Math.cos(d.angle) * d.dist, y: ship.y + Math.sin(d.angle) * d.dist - 10, vy: -620 });
+                });
+            }
+
+            for (let i = st.lasers.length - 1; i >= 0; i--) {
+                const l = st.lasers[i]; l.y += l.vy * dt;
+                emuCtx.fillStyle = '#00f0ff'; emuCtx.fillRect(l.x - 2, l.y - 10, 4, 16);
+                if (st.boss && Math.hypot(l.x - st.boss.x, l.y - st.boss.y) < st.boss.r + 6) {
+                    st.lasers.splice(i, 1); st.boss.hp--; st.score += 35;
+                    if (st.boss.hp <= 0) {
+                        st.score += 1200; st.wave++; triggerHitstop(0.06, 12); NexusAudio.explosion();
+                        spawnEmuParticles(st.boss.x, st.boss.y, '#00f0ff', 36, 250); st.boss = null;
+                    }
+                    continue;
+                }
+                if (l.y < -20) st.lasers.splice(i, 1);
+            }
+
+            st.spawnTimer -= dt;
+            if (st.spawnTimer <= 0) {
+                st.spawnTimer = Math.max(0.45, 1.05 - st.wave * 0.08);
+                st.cruisers.push({ x: 45 + Math.random() * (W - 90), y: -30, vy: 140 + st.wave * 20, r: 24, hp: 2, shotTimer: 1.5 });
+                if (!st.boss && st.score >= st.wave * 1500) {
+                    st.boss = { x: W / 2, y: 95, vx: 130, r: 44, hp: 30, shotTimer: 1.2 };
+                    spawnFloatingText(W / 2, 150, 'DREADNOUGHT BOSS!', '#9d00ff');
+                }
+            }
+
+            if (st.boss) {
+                st.boss.x += st.boss.vx * dt;
+                if (st.boss.x < 80 || st.boss.x > W - 80) st.boss.vx *= -1;
+                st.boss.shotTimer -= dt;
+                if (st.boss.shotTimer <= 0) {
+                    st.boss.shotTimer = 1.25;
+                    [-110, 0, 110].forEach(vx => st.enemyShots.push({ x: st.boss.x, y: st.boss.y + 30, vx, vy: 280 }));
+                }
+                emuCtx.fillStyle = '#9d00ff'; emuCtx.beginPath(); emuCtx.arc(st.boss.x, st.boss.y, st.boss.r, 0, Math.PI * 2); emuCtx.fill();
+                emuCtx.strokeStyle = '#00f0ff'; emuCtx.lineWidth = 3; emuCtx.stroke();
+            }
+
+            for (let i = st.enemyShots.length - 1; i >= 0; i--) {
+                const es = st.enemyShots[i]; es.x += es.vx * dt; es.y += es.vy * dt;
+                emuCtx.fillStyle = '#ff0055'; emuCtx.beginPath(); emuCtx.arc(es.x, es.y, 6, 0, Math.PI * 2); emuCtx.fill();
+                if (Math.hypot(es.x - ship.x, es.y - ship.y) < 28) {
+                    st.enemyShots.splice(i, 1); st.hull -= 18; triggerHitstop(0.04, 8); NexusAudio.damage();
+                    if (st.hull <= 0) { st.hull = 0; triggerEmuGameOver('FLEET HULL BREACHED', `Score: ${st.score}`, st.score); return; }
+                } else if (es.y > H + 20) st.enemyShots.splice(i, 1);
+            }
+
+            for (let i = st.cruisers.length - 1; i >= 0; i--) {
+                const c = st.cruisers[i]; c.y += c.vy * dt;
+                emuCtx.fillStyle = '#9d00ff'; emuCtx.beginPath(); emuCtx.moveTo(c.x, c.y + 22); emuCtx.lineTo(c.x + 22, c.y - 18); emuCtx.lineTo(c.x - 22, c.y - 18); emuCtx.closePath(); emuCtx.fill();
+                let destroyed = false;
+                for (let j = st.lasers.length - 1; j >= 0; j--) {
+                    if (Math.hypot(st.lasers[j].x - c.x, st.lasers[j].y - c.y) < c.r + 6) {
+                        st.lasers.splice(j, 1); c.hp--;
+                        if (c.hp <= 0) { st.cruisers.splice(i, 1); st.score += 180; NexusAudio.explosion(); spawnEmuParticles(c.x, c.y, '#9d00ff', 20, 210); destroyed = true; }
+                        break;
+                    }
+                }
+                if (destroyed) continue;
+                if (Math.hypot(c.x - ship.x, c.y - ship.y) < c.r + 22 || c.y > H + 20) {
+                    st.cruisers.splice(i, 1); st.hull -= 20; NexusAudio.damage();
+                    if (st.hull <= 0) { st.hull = 0; triggerEmuGameOver('FLEET HULL BREACHED', `Score: ${st.score}`, st.score); return; }
+                }
+            }
+
+            emuCtx.fillStyle = '#0d111a'; emuCtx.strokeStyle = '#00f0ff'; emuCtx.lineWidth = 2.5;
+            emuCtx.beginPath(); emuCtx.moveTo(ship.x, ship.y - 28); emuCtx.lineTo(ship.x + 24, ship.y + 22); emuCtx.lineTo(ship.x - 24, ship.y + 22); emuCtx.closePath(); emuCtx.fill(); emuCtx.stroke();
+            setEmuHUD('SCORE', st.score, 'HULL', `${st.hull}%`, 'FLEET WAVE', st.wave, st.score);
+        }
+
+        // 4. NEON DRIFT: OVERDRIVE
+        function updateNeonDrift(dt, W, H) {
+            const st = emuEngine.state;
+            if (st.nitroTimer > 0) st.nitroTimer -= dt;
+            else st.speed = Math.min(1180, st.speed + 25 * dt);
+            st.score += Math.round((st.speed / 12) * dt * 10);
+            st.roadOffset = (st.roadOffset + st.speed * dt * 0.8) % 60;
+
+            emuCtx.fillStyle = '#050811'; emuCtx.fillRect(0, 0, W, H);
+            const horizonY = H * 0.34, topW = W * 0.22, botW = W * 0.86;
+            emuCtx.fillStyle = '#0a0f1c';
+            emuCtx.beginPath(); emuCtx.moveTo(W / 2 - topW / 2, horizonY); emuCtx.lineTo(W / 2 + topW / 2, horizonY);
+            emuCtx.lineTo(W / 2 + botW / 2, H); emuCtx.lineTo(W / 2 - botW / 2, H); emuCtx.closePath(); emuCtx.fill();
+            emuCtx.strokeStyle = '#00f0ff'; emuCtx.lineWidth = 3;
+            emuCtx.beginPath(); emuCtx.moveTo(W / 2 - topW / 2, horizonY); emuCtx.lineTo(W / 2 - botW / 2, H);
+            emuCtx.moveTo(W / 2 + topW / 2, horizonY); emuCtx.lineTo(W / 2 + botW / 2, H); emuCtx.stroke();
+
+            st.spawnTimer -= dt;
+            if (st.spawnTimer <= 0) {
+                st.spawnTimer = 0.6;
+                st.obstacles.push({ lane: (Math.random() * 1.5) - 0.75, z: 0.02, isBoost: Math.random() < 0.38 });
+            }
+
+            const playerX = W / 2 + st.laneX * (botW * 0.42), playerY = H - 68;
+            for (let i = st.obstacles.length - 1; i >= 0; i--) {
+                const ob = st.obstacles[i]; ob.z += dt * (st.speed / 950);
+                const scale = 0.2 + ob.z * 0.95;
+                const roadW = topW + (botW - topW) * ob.z;
+                const ox = W / 2 + ob.lane * (roadW * 0.42), oy = horizonY + Math.pow(ob.z, 1.35) * (H - horizonY);
+                const ow = 54 * scale, oh = 24 * scale;
+                emuCtx.fillStyle = ob.isBoost ? 'rgba(0, 240, 255, 0.8)' : '#ff0055';
+                emuCtx.fillRect(ox - ow / 2, oy - oh / 2, ow, oh);
+                if (ob.z >= 0.86 && ob.z <= 1.02 && Math.abs(ox - playerX) < 42) {
+                    st.obstacles.splice(i, 1);
+                    if (ob.isBoost) { st.speed = Math.min(1340, st.speed + 180); st.score += 250; NexusAudio.powerup(); spawnFloatingText(playerX, playerY - 30, 'BOOST +250!', '#00f0ff'); }
+                    else {
+                        st.shield -= 25; st.speed = Math.max(540, st.speed - 220); triggerHitstop(0.04, 8); NexusAudio.damage();
+                        if (st.shield <= 0) { st.shield = 0; triggerEmuGameOver('CHASSIS CRITICAL', `Score: ${st.score}`, st.score); return; }
+                    }
+                } else if (ob.z > 1.1) st.obstacles.splice(i, 1);
+            }
+
+            emuCtx.fillStyle = '#00f0ff';
+            emuCtx.beginPath(); emuCtx.moveTo(playerX, playerY - 22); emuCtx.lineTo(playerX + 28, playerY + 16); emuCtx.lineTo(playerX - 28, playerY + 16); emuCtx.closePath(); emuCtx.fill();
+            setEmuHUD('SCORE', st.score, 'SHIELD', `${st.shield}%`, 'VELOCITY', `${Math.round(st.speed)} KM/H`, st.score);
+        }
+
+        // 5. APEX STRIKER ZERO (with enemy tracer shots)
+        function updateApexStriker(dt, W, H) {
+            const st = emuEngine.state;
+            st.timeLeft -= dt;
+            if (st.timeLeft <= 0) { triggerEmuGameOver('3v3 BLITZ COMPLETE', `Final Score: ${st.score}`, st.score); return; }
+
+            emuCtx.fillStyle = '#070910'; emuCtx.fillRect(0, 0, W, H);
+            const p = st.player; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92;
+            if (p.x < 32 || p.x > W - 32) p.vx *= -1;
+            if (p.y < 32 || p.y > H - 32) p.vy *= -1;
+
+            if (st.grappleLine) {
+                st.grappleLine.life -= dt;
+                if (st.grappleLine.life <= 0) st.grappleLine = null;
+                else { emuCtx.strokeStyle = '#ffb800'; emuCtx.lineWidth = 2.5; emuCtx.beginPath(); emuCtx.moveTo(p.x, p.y); emuCtx.lineTo(st.grappleLine.x2, st.grappleLine.y2); emuCtx.stroke(); }
+            }
+            for (let i = st.railBeams.length - 1; i >= 0; i--) {
+                const rb = st.railBeams[i]; rb.life -= dt;
+                if (rb.life <= 0) { st.railBeams.splice(i, 1); continue; }
+                emuCtx.strokeStyle = '#00f0ff'; emuCtx.lineWidth = 5; emuCtx.beginPath(); emuCtx.moveTo(rb.x1, rb.y1); emuCtx.lineTo(rb.x2, rb.y2); emuCtx.stroke();
+            }
+
+            st.bots.forEach(b => {
+                b.x += b.vx * dt; b.y += b.vy * dt;
+                if (b.x < 40 || b.x > W - 40) b.vx *= -1;
+                if (b.y < 40 || b.y > H - 40) b.vy *= -1;
+                b.fireTimer -= dt;
+                if (b.fireTimer <= 0) {
+                    b.fireTimer = 2.2;
+                    const ang = Math.atan2(p.y - b.y, p.x - b.x);
+                    st.enemyShots.push({ x: b.x, y: b.y, vx: Math.cos(ang) * 260, vy: Math.sin(ang) * 260 });
+                }
+                emuCtx.beginPath(); emuCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                emuCtx.fillStyle = 'rgba(255, 0, 85, 0.25)'; emuCtx.fill(); emuCtx.strokeStyle = b.color; emuCtx.lineWidth = 2.5; emuCtx.stroke();
+            });
+
+            for (let i = st.enemyShots.length - 1; i >= 0; i--) {
+                const es = st.enemyShots[i]; es.x += es.vx * dt; es.y += es.vy * dt;
+                emuCtx.fillStyle = '#ffb800'; emuCtx.beginPath(); emuCtx.arc(es.x, es.y, 5, 0, Math.PI * 2); emuCtx.fill();
+                if (Math.hypot(es.x - p.x, es.y - p.y) < p.r + 5) {
+                    st.enemyShots.splice(i, 1); st.combo = 1; st.score = Math.max(0, st.score - 100); NexusAudio.damage();
+                } else if (es.x < 0 || es.x > W || es.y < 0 || es.y > H) st.enemyShots.splice(i, 1);
+            }
+
+            emuCtx.beginPath(); emuCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); emuCtx.fillStyle = '#00f0ff'; emuCtx.fill();
+            setEmuHUD('SCORE', st.score, 'COMBO', `${st.combo}x`, 'BLITZ TIME', `${st.timeLeft.toFixed(1)}s`, st.score);
+        }
+
+        // 6. CHRONO RONIN 2099 (with Oni Bosses)
+        function updateChronoRonin(dt, W, H) {
+            const st = emuEngine.state;
+            const timeScale = st.slowMoTimer > 0 ? 0.35 : 1.0;
+            if (st.slowMoTimer > 0) st.slowMoTimer -= dt;
+            emuCtx.fillStyle = st.slowMoTimer > 0 ? '#07111a' : '#0b060d'; emuCtx.fillRect(0, 0, W, H);
+            const cx = W / 2, cy = H * 0.68;
+
+            emuCtx.strokeStyle = '#00f0ff'; emuCtx.lineWidth = 2;
+            emuCtx.beginPath(); emuCtx.moveTo(0, cy + 36); emuCtx.lineTo(W, cy + 36); emuCtx.stroke();
+            emuCtx.beginPath(); emuCtx.arc(cx, cy, 165, 0, Math.PI * 2); emuCtx.strokeStyle = 'rgba(0,240,255,0.22)'; emuCtx.stroke();
+
+            st.spawnTimer -= dt * timeScale;
+            if (st.spawnTimer <= 0) {
+                st.spawnTimer = Math.max(0.75, 1.5 - st.parries * 0.04);
+                const fromLeft = Math.random() < 0.5;
+                const isBoss = st.parries > 0 && st.parries % 8 === 0 && !st.enemies.some(e => e.isBoss);
+                st.enemies.push({ side: fromLeft ? 'LEFT' : 'RIGHT', x: fromLeft ? 20 : W - 20, y: cy, hp: isBoss ? 3 : 1, isBoss, speed: (230 + st.parries * 10) * (fromLeft ? 1 : -1) });
+            }
+
+            for (let i = st.enemies.length - 1; i >= 0; i--) {
+                const e = st.enemies[i]; e.x += e.speed * dt * timeScale;
+                const dist = Math.abs(e.x - cx);
+                emuCtx.fillStyle = e.isBoss ? '#ffb800' : (dist < 175 ? '#ff0055' : '#9d00ff');
+                emuCtx.fillRect(e.x - 18, e.y - (e.isBoss ? 38 : 28), 36, e.isBoss ? 68 : 60);
+                if (dist < 28) {
+                    st.enemies.splice(i, 1); st.hp -= e.isBoss ? 35 : 25; triggerHitstop(0.05, 10); NexusAudio.damage();
+                    if (st.hp <= 0) { st.hp = 0; triggerEmuGameOver('RONIN FALLEN', `Parries: ${st.parries}`, st.score); return; }
+                }
+            }
+
+            emuCtx.fillStyle = '#00f0ff';
+            emuCtx.beginPath(); emuCtx.moveTo(cx, cy - 36); emuCtx.lineTo(cx + 22, cy + 34); emuCtx.lineTo(cx - 22, cy + 34); emuCtx.closePath(); emuCtx.fill();
+            if (st.slashAnim) {
+                st.slashAnim.life -= dt;
+                if (st.slashAnim.life <= 0) st.slashAnim = null;
+                else {
+                    emuCtx.strokeStyle = '#00f0ff'; emuCtx.lineWidth = 6;
+                    emuCtx.beginPath(); emuCtx.arc(cx, cy, 115, 0, Math.PI * 2); emuCtx.stroke();
+                }
+            }
+            setEmuHUD('SCORE', st.score, 'VITALITY', `${st.hp}%`, 'PARRIES', st.slowMoTimer > 0 ? `${st.parries} (SLOW)` : st.parries, st.score);
+        }
+
+        // 7. NEW GAME: ORBITAL SIEGE TD (Tower/Turret Defense Wave Shooter)
+        function updateOrbitalSiege(dt, W, H) {
+            const st = emuEngine.state;
+            emuCtx.fillStyle = '#050812'; emuCtx.fillRect(0, 0, W, H);
+
+            // Base Core on Left
+            emuCtx.fillStyle = 'rgba(0, 240, 255, 0.2)';
+            emuCtx.fillRect(0, 0, 56, H);
+            emuCtx.strokeStyle = '#00f0ff'; emuCtx.lineWidth = 3;
+            emuCtx.strokeRect(0, 0, 56, H);
+
+            // Lanes
+            st.lanes.forEach(ly => {
+                emuCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+                emuCtx.beginPath(); emuCtx.moveTo(56, ly); emuCtx.lineTo(W, ly); emuCtx.stroke();
+            });
+
+            // Turrets
+            st.turrets.forEach(t => {
+                t.cd -= dt;
+                if (t.cd <= 0 && st.enemies.length > 0) {
+                    t.cd = Math.max(0.28, 0.72 - t.level * 0.08);
+                    st.shots.push({ x: t.x + 16, y: t.y, vx: 460, dmg: t.level });
+                    NexusAudio.shot();
+                }
+                emuCtx.fillStyle = '#00f0ff';
+                emuCtx.beginPath(); emuCtx.arc(t.x, t.y, 18, 0, Math.PI * 2); emuCtx.fill();
+                emuCtx.fillStyle = '#07090e'; emuCtx.font = 'bold 11px Orbitron, sans-serif'; emuCtx.textAlign = 'center';
+                emuCtx.fillText(`T${t.level}`, t.x, t.y + 4);
+            });
+
+            // Spawn Siege Enemies & Bosses
+            st.spawnTimer -= dt;
+            if (st.spawnTimer <= 0) {
+                st.spawnTimer = Math.max(0.55, 1.45 - st.wave * 0.09);
+                const isBoss = st.waveKills > 0 && st.waveKills % 10 === 0;
+                st.enemies.push({
+                    x: W + 25,
+                    y: st.lanes[Math.floor(Math.random() * st.lanes.length)],
+                    vx: -(68 + st.wave * 8),
+                    hp: isBoss ? 14 + st.wave * 3 : 3 + Math.floor(st.wave / 2),
+                    isBoss
+                });
+            }
+
+            for (let i = st.shots.length - 1; i >= 0; i--) {
+                const s = st.shots[i]; s.x += s.vx * dt;
+                emuCtx.fillStyle = '#ffb800'; emuCtx.fillRect(s.x - 8, s.y - 2, 16, 4);
+                if (s.x > W + 20) st.shots.splice(i, 1);
+            }
+
+            for (let i = st.enemies.length - 1; i >= 0; i--) {
+                const e = st.enemies[i]; e.x += e.vx * dt;
+                for (let j = st.shots.length - 1; j >= 0; j--) {
+                    if (Math.hypot(st.shots[j].x - e.x, st.shots[j].y - e.y) < (e.isBoss ? 30 : 20)) {
+                        e.hp -= st.shots[j].dmg; st.shots.splice(j, 1);
+                        spawnEmuParticles(e.x, e.y, '#ff0055', 6, 110);
+                    }
+                }
+                if (e.hp <= 0) {
+                    st.enemies.splice(i, 1); st.waveKills++;
+                    const reward = e.isBoss ? 140 : 30;
+                    st.credits += reward; st.score += reward * 5;
+                    if (st.waveKills % 12 === 0) st.wave++;
+                    triggerHitstop(0.03, e.isBoss ? 9 : 4);
+                    NexusAudio.explosion();
+                    spawnEmuParticles(e.x, e.y, '#ffb800', 18, 190);
+                    continue;
+                }
+                emuCtx.fillStyle = e.isBoss ? '#ffb800' : '#ff0055';
+                emuCtx.fillRect(e.x - (e.isBoss ? 24 : 16), e.y - (e.isBoss ? 22 : 16), e.isBoss ? 48 : 32, e.isBoss ? 44 : 32);
+                if (e.x <= 64) {
+                    st.enemies.splice(i, 1); st.baseHp -= e.isBoss ? 35 : 15; NexusAudio.damage();
+                    if (st.baseHp <= 0) { st.baseHp = 0; triggerEmuGameOver('ORBITAL CORE LOST', `Wave ${st.wave} • Score ${st.score}`, st.score); return; }
+                }
+            }
+
+            setEmuHUD('SCORE', st.score, 'CORE HP', `${st.baseHp}%`, 'CREDITS', `${st.credits} CR`, st.score);
+        }
+
+        // 8. NEW GAME: PULSE BREAKER 2099 (Cyber Brick-Breaker with Powerups)
+        function updatePulseBreaker(dt, W, H) {
+            const st = emuEngine.state;
+            emuCtx.fillStyle = '#05070e'; emuCtx.fillRect(0, 0, W, H);
+            if (st.laserCooldown > 0) st.laserCooldown -= dt;
+
+            const p = st.paddle;
+            if (p.wideTimer > 0) { p.wideTimer -= dt; p.w = 210; } else p.w = 136;
+            if (emuEngine.keys['KeyA'] || emuEngine.keys['ArrowLeft']) p.x -= 520 * dt;
+            else if (emuEngine.keys['KeyD'] || emuEngine.keys['ArrowRight']) p.x += 520 * dt;
+            else p.x += (emuEngine.pointer.x - p.w / 2 - p.x) * Math.min(1, dt * 14);
+            p.x = Math.max(10, Math.min(W - p.w - 10, p.x));
+
+            // Paddle
+            emuCtx.fillStyle = '#00f0ff';
+            emuCtx.fillRect(p.x, p.y, p.w, p.h);
+
+            // Lasers
+            for (let i = st.lasers.length - 1; i >= 0; i--) {
+                const l = st.lasers[i]; l.y -= 580 * dt;
+                emuCtx.fillStyle = '#ff0055'; emuCtx.fillRect(l.x - 2, l.y - 12, 4, 16);
+                for (let bIdx = st.bricks.length - 1; bIdx >= 0; bIdx--) {
+                    const br = st.bricks[bIdx];
+                    if (l.x >= br.x && l.x <= br.x + br.w && l.y >= br.y && l.y <= br.y + br.h) {
+                        br.hp--; st.lasers.splice(i, 1);
+                        if (br.hp <= 0) { st.bricks.splice(bIdx, 1); st.score += 120; NexusAudio.hit(); }
+                        break;
+                    }
+                }
+                if (l.y < 0) st.lasers.splice(i, 1);
+            }
+
+            // Bricks
+            st.bricks.forEach(br => {
+                emuCtx.fillStyle = `${br.color}44`; emuCtx.fillRect(br.x, br.y, br.w, br.h);
+                emuCtx.strokeStyle = br.color; emuCtx.lineWidth = 2; emuCtx.strokeRect(br.x, br.y, br.w, br.h);
+            });
+
+            // Powerups
+            for (let i = st.powerups.length - 1; i >= 0; i--) {
+                const pw = st.powerups[i]; pw.y += 170 * dt;
+                emuCtx.fillStyle = pw.type === 'MULTI' ? '#ffb800' : '#9d00ff';
+                emuCtx.fillRect(pw.x - 14, pw.y - 8, 28, 16);
+                if (pw.y >= p.y && pw.y <= p.y + p.h && pw.x >= p.x && pw.x <= p.x + p.w) {
+                    st.powerups.splice(i, 1); NexusAudio.powerup();
+                    if (pw.type === 'MULTI' && st.balls.length < 4) {
+                        st.balls.push({ x: p.x + p.w / 2, y: p.y - 14, vx: (Math.random() > 0.5 ? 1 : -1) * 310, vy: -340, r: 9 });
+                        spawnFloatingText(p.x + p.w / 2, p.y - 20, 'MULTI-BALL!', '#ffb800');
+                    } else {
+                        p.wideTimer = 8;
+                        spawnFloatingText(p.x + p.w / 2, p.y - 20, 'WIDE PADDLE!', '#9d00ff');
+                    }
+                } else if (pw.y > H) st.powerups.splice(i, 1);
+            }
+
+            // Balls
+            for (let i = st.balls.length - 1; i >= 0; i--) {
+                const b = st.balls[i]; b.x += b.vx * dt; b.y += b.vy * dt;
+                if (b.x - b.r < 0 || b.x + b.r > W) { b.vx *= -1; NexusAudio.bounce(); }
+                if (b.y - b.r < 0) { b.vy *= -1; NexusAudio.bounce(); }
+                if (b.y + b.r >= p.y && b.y - b.r <= p.y + p.h && b.x >= p.x && b.x <= p.x + p.w && b.vy > 0) {
+                    const hitPos = (b.x - (p.x + p.w / 2)) / (p.w / 2);
+                    b.vx = hitPos * 380; b.vy = -Math.abs(b.vy); NexusAudio.bounce();
+                }
+
+                for (let bIdx = st.bricks.length - 1; bIdx >= 0; bIdx--) {
+                    const br = st.bricks[bIdx];
+                    if (b.x + b.r >= br.x && b.x - b.r <= br.x + br.w && b.y + b.r >= br.y && b.y - b.r <= br.y + br.h) {
+                        br.hp--; b.vy *= -1;
+                        if (br.hp <= 0) {
+                            st.bricks.splice(bIdx, 1); st.score += 150 * st.stage;
+                            triggerHitstop(0.02, 4); NexusAudio.explosion();
+                            spawnEmuParticles(br.x + br.w / 2, br.y + br.h / 2, br.color, 14, 160);
+                            if (Math.random() < 0.25) st.powerups.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, type: Math.random() < 0.5 ? 'MULTI' : 'WIDE' });
+                        } else NexusAudio.hit();
+                        break;
+                    }
+                }
+
+                emuCtx.beginPath(); emuCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2); emuCtx.fillStyle = '#ffffff'; emuCtx.fill();
+                if (b.y - b.r > H) st.balls.splice(i, 1);
+            }
+
+            if (st.balls.length === 0) {
+                st.lives--; NexusAudio.damage();
+                if (st.lives <= 0) { triggerEmuGameOver('MATRIX SHATTERED', `Stage ${st.stage} • Score ${st.score}`, st.score); return; }
+                st.balls.push({ x: p.x + p.w / 2, y: p.y - 24, vx: 290, vy: -330, r: 9 });
+            }
+
+            if (st.bricks.length === 0) {
+                st.stage++; st.score += 1000; NexusAudio.powerup();
+                const palette = ['#00f0ff', '#9d00ff', '#ff0055', '#ffb800', '#00f0ff'];
+                const cols = Math.max(6, Math.floor((W - 80) / 86));
+                const bw = (W - 80) / cols - 8;
+                for (let r = 0; r < 5; r++) for (let c = 0; c < cols; c++) {
+                    st.bricks.push({ x: 44 + c * (bw + 8), y: 54 + r * 28, w: bw, h: 20, hp: r === 0 ? 2 : 1, color: palette[r % palette.length] });
+                }
+                spawnFloatingText(W / 2, H / 2, `STAGE ${st.stage} +1000!`, '#00f0ff');
+            }
+
+            setEmuHUD('SCORE', st.score, 'LIVES', `${st.lives}`, 'STAGE', st.stage, st.score);
+        }
+
+        /* ==========================================================================
+           5. ESPORTS MATCH CENTER & INTERACTIVE PREDICTIONS
+           ========================================================================== */
+        const userVotes = {};
+        function renderEsportsMatches() {
+            const container = document.getElementById('esports-matches-grid');
+            container.innerHTML = esportsMatches.map(match => {
+                const votedTeam = userVotes[match.id];
+                return `
+                    <div class="glass-panel rounded-2xl p-6 border ${match.isLive ? 'border-nexus-crimson/40' : 'border-white/10'} flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="text-[11px] font-display uppercase tracking-wider text-slate-400 truncate">${match.tournament}</span>
+                                <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-display font-bold uppercase ${
+                                    match.isLive ? 'bg-nexus-crimson/20 text-nexus-crimson border border-nexus-crimson/40' : 'bg-white/5 text-slate-300'
+                                }">
+                                    ${match.isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-nexus-crimson live-dot"></span>' : ''}
+                                    ${match.status}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between py-4 px-3 rounded-xl bg-nexus-bg/80 border border-white/5 mb-5">
+                                <div class="text-center flex-1">
+                                    <div class="w-10 h-10 mx-auto rounded-lg flex items-center justify-center font-display font-black text-sm mb-1.5 border border-white/15" style="color: ${match.teamA.color}; background: ${match.teamA.color}18;">${match.teamA.tag}</div>
+                                    <div class="font-display font-bold text-xs text-white truncate">${match.teamA.name}</div>
+                                </div>
+                                <div class="px-4 text-center">
+                                    <div class="font-display font-black text-2xl sm:text-3xl text-white tracking-wider">${match.teamA.score} <span class="text-slate-600">:</span> ${match.teamB.score}</div>
+                                    <div class="text-[10px] font-display uppercase tracking-widest text-slate-500 mt-0.5">BO3 SERIES</div>
+                                </div>
+                                <div class="text-center flex-1">
+                                    <div class="w-10 h-10 mx-auto rounded-lg flex items-center justify-center font-display font-black text-sm mb-1.5 border border-white/15" style="color: ${match.teamB.color}; background: ${match.teamB.color}18;">${match.teamB.tag}</div>
+                                    <div class="font-display font-bold text-xs text-white truncate">${match.teamB.name}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-display uppercase mb-1.5">
+                                <span class="text-nexus-cyan">${match.teamA.votes}% Fan Pick</span>
+                                <span class="text-nexus-crimson">${match.teamB.votes}% Fan Pick</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-nexus-crimson/40 rounded-full overflow-hidden mb-4">
+                                <div class="h-full bg-nexus-cyan transition-all duration-500" style="width: ${match.teamA.votes}%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="voteWinner('${match.id}', 'A')" class="py-2 px-3 rounded-lg font-display text-xs uppercase font-bold transition-all border ${votedTeam === 'A' ? 'bg-nexus-cyan text-nexus-bg border-nexus-cyan' : 'bg-white/5 hover:bg-nexus-cyan/20 text-slate-200 border-white/10'}">Pick ${match.teamA.tag}</button>
+                                <button onclick="voteWinner('${match.id}', 'B')" class="py-2 px-3 rounded-lg font-display text-xs uppercase font-bold transition-all border ${votedTeam === 'B' ? 'bg-nexus-crimson text-white border-nexus-crimson' : 'bg-white/5 hover:bg-nexus-crimson/20 text-slate-200 border-white/10'}">Pick ${match.teamB.tag}</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function voteWinner(matchId, side) {
+            const match = esportsMatches.find(m => m.id === matchId);
+            if (!match || userVotes[matchId] === side) return;
+            userVotes[matchId] = side;
+            if (side === 'A') { match.teamA.votes = Math.min(95, match.teamA.votes + 2); match.teamB.votes = 100 - match.teamA.votes; showToast(`Prediction locked: ${match.teamA.name}`, 'cyan'); }
+            else { match.teamB.votes = Math.min(95, match.teamB.votes + 2); match.teamA.votes = 100 - match.teamB.votes; showToast(`Prediction locked: ${match.teamB.name}`, 'crimson'); }
+            renderEsportsMatches();
+        }
+
+        /* ==========================================================================
+           6. PLAYABLE MINI-GAME: NEXUS REFLEX ARENA (AIM TRAINER)
+           ========================================================================== */
+        const aimCanvas = document.getElementById('aim-canvas');
+        const aimCtx = aimCanvas.getContext('2d');
+        const aimWrapper = document.getElementById('aim-canvas-wrapper');
+
+        let aimState = {
+            running: false, score: 0, combo: 1,
+            highScore: parseInt(localStorage.getItem('nexus_aim_highscore') || '0', 10),
+            timeLeft: 30.0, targets: [], particles: [], lastTime: 0
+        };
+        document.getElementById('aim-highscore').textContent = aimState.highScore;
+
+        function resizeAimCanvas() {
+            const rect = aimWrapper.getBoundingClientRect();
+            aimCanvas.width = rect.width; aimCanvas.height = rect.height;
+        }
+
+        function spawnTarget() {
+            const padding = 45, isOverdrive = Math.random() < 0.25, radius = isOverdrive ? 20 : 28;
+            aimState.targets.push({
+                x: padding + Math.random() * (aimCanvas.width - padding * 2),
+                y: padding + Math.random() * (aimCanvas.height - padding * 2),
+                radius, maxRadius: radius, life: 0, maxLife: isOverdrive ? 1.6 : 2.2,
+                isOverdrive, color: isOverdrive ? '#ff0055' : '#00f0ff', points: isOverdrive ? 250 : 100
+            });
+        }
+
+        function createHitParticles(x, y, color) {
+            for (let i = 0; i < 14; i++) {
+                const angle = (Math.PI * 2 * i) / 14, speed = 70 + Math.random() * 140;
+                aimState.particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color });
+            }
+        }
+
+        function startAimGame() {
+            resizeAimCanvas();
+            aimState.running = true; aimState.score = 0; aimState.combo = 1; aimState.timeLeft = 30.0;
+            aimState.targets = []; aimState.particles = []; aimState.lastTime = performance.now();
+            document.getElementById('aim-overlay').classList.add('hidden');
+            spawnTarget(); spawnTarget(); spawnTarget();
+            requestAnimationFrame(aimGameLoop);
+        }
+
+        function endAimGame() {
+            aimState.running = false;
+            if (aimState.score > aimState.highScore) {
+                aimState.highScore = aimState.score;
+                localStorage.setItem('nexus_aim_highscore', String(aimState.highScore));
+                document.getElementById('aim-highscore').textContent = aimState.highScore;
+                showToast(`NEW PERSONAL RECORD: ${aimState.highScore} PTS!`, 'cyan');
+            }
+            const overlay = document.getElementById('aim-overlay');
+            document.getElementById('aim-overlay-title').textContent = `DRILL COMPLETE // ${aimState.score} PTS`;
+            document.getElementById('aim-overlay-desc').textContent = `High Score: ${aimState.highScore} PTS. Ready for another calibration round?`;
+            overlay.classList.remove('hidden');
+        }
+
+        function updateAimHUD() {
+            document.getElementById('aim-score').textContent = aimState.score;
+            document.getElementById('aim-combo').textContent = `${aimState.combo}x`;
+            document.getElementById('aim-timer').textContent = `${Math.max(0, aimState.timeLeft).toFixed(1)}s`;
+        }
+
+        function handleAimHit(clientX, clientY) {
+            if (!aimState.running) return;
+            const rect = aimCanvas.getBoundingClientRect();
+            const clickX = clientX - rect.left, clickY = clientY - rect.top;
+            let hitIndex = -1;
+            for (let i = aimState.targets.length - 1; i >= 0; i--) {
+                const t = aimState.targets[i];
+                if (Math.hypot(clickX - t.x, clickY - t.y) <= t.radius + 8) { hitIndex = i; break; }
+            }
+            if (hitIndex !== -1) {
+                const hit = aimState.targets[hitIndex]; aimState.targets.splice(hitIndex, 1);
+                aimState.score += hit.points * aimState.combo; aimState.combo = Math.min(8, aimState.combo + 1);
+                NexusAudio.hit(); createHitParticles(hit.x, hit.y, hit.color); spawnTarget();
+            } else aimState.combo = 1;
+            updateAimHUD();
+        }
+
+        aimCanvas.addEventListener('mousedown', (e) => handleAimHit(e.clientX, e.clientY));
+        aimCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleAimHit(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+
+        function aimGameLoop(now) {
+            if (!aimState.running) return;
+            const dt = (now - aimState.lastTime) / 1000; aimState.lastTime = now;
+            aimState.timeLeft -= dt;
+            if (aimState.timeLeft <= 0) { aimState.timeLeft = 0; updateAimHUD(); endAimGame(); return; }
+            aimCtx.fillStyle = '#05070b'; aimCtx.fillRect(0, 0, aimCanvas.width, aimCanvas.height);
+            for (let i = aimState.targets.length - 1; i >= 0; i--) {
+                const t = aimState.targets[i]; t.life += dt;
+                if (t.life >= t.maxLife) { aimState.targets.splice(i, 1); aimState.combo = 1; spawnTarget(); continue; }
+                const r = t.maxRadius * (0.45 + 0.55 * (1 - t.life / t.maxLife));
+                aimCtx.beginPath(); aimCtx.arc(t.x, t.y, r + 6, 0, Math.PI * 2); aimCtx.strokeStyle = t.color; aimCtx.lineWidth = 2; aimCtx.stroke();
+                aimCtx.beginPath(); aimCtx.arc(t.x, t.y, r, 0, Math.PI * 2); aimCtx.fillStyle = t.isOverdrive ? 'rgba(255,0,85,0.35)' : 'rgba(0,240,255,0.3)'; aimCtx.fill();
+            }
+            for (let i = aimState.particles.length - 1; i >= 0; i--) {
+                const p = aimState.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.alpha -= dt * 2.2;
+                if (p.alpha <= 0) { aimState.particles.splice(i, 1); continue; }
+                aimCtx.globalAlpha = p.alpha; aimCtx.fillStyle = p.color; aimCtx.beginPath(); aimCtx.arc(p.x, p.y, 3, 0, Math.PI * 2); aimCtx.fill(); aimCtx.globalAlpha = 1;
+            }
+            updateAimHUD(); requestAnimationFrame(aimGameLoop);
+        }
+
+        document.getElementById('start-aim-btn').addEventListener('click', startAimGame);
+        document.getElementById('reset-aim-btn').addEventListener('click', startAimGame);
+
+        /* ==========================================================================
+           7. MODALS, NAVIGATION & INTERACTIVE TRAILER CANVAS
+           ========================================================================== */
+        let trailerAnimId = null;
+        function openTrailerModal() {
+            const game = featuredGames[activeHeroIndex];
+            document.getElementById('trailer-modal-title').textContent = `${game.title} — Official 4K Engine Teaser`;
+            const modal = document.getElementById('trailer-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+            const canvas = document.getElementById('trailer-canvas'); const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight;
+            let frame = 0;
+            function renderTrailerFrame() {
+                frame++; ctx.fillStyle = 'rgba(7, 9, 14, 0.25)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                const cx = canvas.width / 2, cy = canvas.height / 2;
+                for (let i = 0; i < 12; i++) {
+                    const radius = ((frame * 3 + i * 35) % 360);
+                    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = i % 2 === 0 ? 'rgba(0, 240, 255, 0.35)' : 'rgba(255, 0, 85, 0.35)';
+                    ctx.lineWidth = 2; ctx.stroke();
+                }
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 26px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(game.title, cx, cy - 8);
+                ctx.fillStyle = '#00f0ff'; ctx.font = '600 13px Rajdhani, sans-serif'; ctx.fillText('NEURAL ENGINE 5.4 // REAL-TIME CAPTURE', cx, cy + 22);
+                trailerAnimId = requestAnimationFrame(renderTrailerFrame);
+            }
+            renderTrailerFrame();
+        }
+
+        function closeTrailerModal() {
+            const modal = document.getElementById('trailer-modal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+            if (trailerAnimId) cancelAnimationFrame(trailerAnimId);
+        }
+
+        function openGameModal(id) {
+            const game = gameLibrary.find(g => g.id === id); if (!game) return;
+            const best = getHighScore(game.key);
+            document.getElementById('game-modal-content').innerHTML = `
+                <div class="flex items-center gap-4 mb-5">
+                    <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border border-white/15" style="color: ${game.color}; background: ${game.color}20;"><i class="fa-solid ${game.icon}"></i></div>
+                    <div>
+                        <span class="text-xs font-display uppercase tracking-widest text-nexus-cyan">${game.tags.join(' // ')}</span>
+                        <h3 class="font-display font-black text-2xl sm:text-3xl text-white">${game.title}</h3>
+                    </div>
+                </div>
+                <p class="text-slate-300 text-base leading-relaxed mb-6">${game.desc}</p>
+                <div class="grid grid-cols-3 gap-3 mb-6 text-center">
+                    <div class="p-3 rounded-xl bg-nexus-bg border border-white/10"><span class="block text-[10px] font-display uppercase text-slate-400">Best Score</span><span class="font-display font-bold text-lg text-nexus-gold">${best.toLocaleString()}</span></div>
+                    <div class="p-3 rounded-xl bg-nexus-bg border border-white/10"><span class="block text-[10px] font-display uppercase text-slate-400">Active Grid</span><span class="font-display font-bold text-lg text-white">${game.players}</span></div>
+                    <div class="p-3 rounded-xl bg-nexus-bg border border-white/10"><span class="block text-[10px] font-display uppercase text-slate-400">Audio Engine</span><span class="font-display font-bold text-sm text-emerald-400">SYNTH SFX</span></div>
+                </div>
+                <button onclick="launchGameById(${game.id})" class="w-full py-3.5 bg-gradient-to-r from-nexus-cyan to-cyan-400 text-nexus-bg font-display font-bold text-sm uppercase tracking-widest clip-btn glow-cyan flex items-center justify-center gap-2"><i class="fa-solid fa-play"></i> Launch Game Now</button>
+            `;
+            const modal = document.getElementById('game-detail-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+
+        function closeGameModal() { const modal = document.getElementById('game-detail-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        function openJoinModal() { const modal = document.getElementById('join-modal'); modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        function closeJoinModal() { const modal = document.getElementById('join-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+        document.getElementById('join-hub-form').addEventListener('submit', (e) => { e.preventDefault(); closeJoinModal(); showToast('Welcome to NEXUS // ZERO! Operator ID online.', 'cyan'); });
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => { e.preventDefault(); e.target.reset(); showToast('Frequency synced! Closed-beta dispatches unlocked.', 'cyan'); });
+        document.getElementById('search-toggle-btn').addEventListener('click', () => {
+            const bar = document.getElementById('search-bar-container'); bar.classList.toggle('hidden');
+            if (!bar.classList.contains('hidden')) document.getElementById('global-search-input').focus();
+        });
+        document.getElementById('global-search-input').addEventListener('input', (e) => {
+            currentSearch = e.target.value; renderGamesGrid();
+            document.getElementById('games').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-nav').classList.toggle('hidden'));
+
+        /* ==========================================================================
+           8. TOAST NOTIFICATION SYSTEM & AMBIENT PARTICLES
+           ========================================================================== */
+        function showToast(message, accent = 'cyan') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = accent === 'crimson' ? 'border-nexus-crimson/60' : 'border-nexus-cyan/60';
+            const iconColor = accent === 'crimson' ? 'text-nexus-crimson' : 'text-nexus-cyan';
+            toast.className = `glass-panel ${borderClass} px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm text-white transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid fa-bolt ${iconColor}"></i><span class="font-medium">${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3200);
+        }
+
+        function initAmbientParticles() {
+            const canvas = document.getElementById('bg-particles'); const ctx = canvas.getContext('2d');
+            let particles = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            window.addEventListener('resize', () => { resize(); resizeAimCanvas(); });
+            resize();
+            for (let i = 0; i < 42; i++) {
+                particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4, size: Math.random() * 2 + 0.8, color: Math.random() > 0.35 ? '#00f0ff' : '#ff0055' });
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        window.onload = function () {
+            updateAudioIcons();
+            selectHeroGame(0);
+            renderGamesGrid();
+            renderEsportsMatches();
+            resizeAimCanvas();
+            initAmbientParticles();
+        };
+    </script>
+</body>
+</html>
